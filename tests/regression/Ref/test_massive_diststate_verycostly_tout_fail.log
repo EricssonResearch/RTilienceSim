@@ -1,0 +1,170 @@
+#DAG deadline: 0
+#Ts (1 outputs, 0 inputs)
+#	Outputs:T1 
+#T1 (2 outputs, 1 inputs)
+#	Outputs:T2 T3 
+#T2 (1 outputs, 1 inputs)
+#	Outputs:T4 
+#T3 (2 outputs, 1 inputs)
+#	Outputs:T4 T5 
+#T4 (1 outputs, 2 inputs)
+#	Outputs:T6 
+#T5 (1 outputs, 1 inputs)
+#	Outputs:T6 
+#T6 (0 outputs, 2 inputs)
+#	Outputs:
+#Setting seed 1
+#T6.0: PMF: 50%:0.50 99%:0.99 pfails: 0.000, 0.010, 0.000 precover PMF: 50%:15.33 99%:17.90 get_delay: 1 set_delay: 6  state_fail: false
+#T6.1: PMF: 50%:0.50 99%:0.99 pfails: 0.000, 0.010, 0.000 precover PMF: 50%:15.33 99%:17.90 get_delay: 1 set_delay: 6  state_fail: false
+#T6.2: PMF: 50%:0.50 99%:0.99 pfails: 0.000, 0.010, 0.000 precover PMF: 50%:15.33 99%:17.90 get_delay: 1 set_delay: 6  state_fail: false
+#T6.3: PMF: 50%:0.50 99%:0.99 pfails: 0.000, 0.010, 0.000 precover PMF: 50%:15.33 99%:17.90 get_delay: 1 set_delay: 6  state_fail: false
+#T6.4: PMF: 50%:0.50 99%:0.99 pfails: 0.000, 0.010, 0.000 precover PMF: 50%:15.33 99%:17.90 get_delay: 1 set_delay: 6  state_fail: false
+#T6.5: PMF: 50%:0.50 99%:0.99 pfails: 0.000, 0.010, 0.000 precover PMF: 50%:15.33 99%:17.90 get_delay: 1 set_delay: 6  state_fail: false
+#T5.0: PMF: 50%:1.00 99%:1.98 pfails: 0.000, 0.010, 0.000 precover PMF: 50%:15.33 99%:17.90 get_delay: 1 set_delay: 6  state_fail: false
+#T5.1: PMF: 50%:1.00 99%:1.98 pfails: 0.000, 0.010, 0.000 precover PMF: 50%:15.33 99%:17.90 get_delay: 1 set_delay: 6  state_fail: false
+#T5.2: PMF: 50%:1.00 99%:1.98 pfails: 0.000, 0.010, 0.000 precover PMF: 50%:15.33 99%:17.90 get_delay: 1 set_delay: 6  state_fail: false
+#T5.3: PMF: 50%:1.00 99%:1.98 pfails: 0.000, 0.010, 0.000 precover PMF: 50%:15.33 99%:17.90 get_delay: 1 set_delay: 6  state_fail: false
+#T5.4: PMF: 50%:1.00 99%:1.98 pfails: 0.000, 0.010, 0.000 precover PMF: 50%:15.33 99%:17.90 get_delay: 1 set_delay: 6  state_fail: false
+#T5.5: PMF: 50%:1.00 99%:1.98 pfails: 0.000, 0.010, 0.000 precover PMF: 50%:15.33 99%:17.90 get_delay: 1 set_delay: 6  state_fail: false
+#T5.6: PMF: 50%:1.00 99%:1.98 pfails: 0.000, 0.010, 0.000 precover PMF: 50%:15.33 99%:17.90 get_delay: 1 set_delay: 6  state_fail: false
+#T5.7: PMF: 50%:1.00 99%:1.98 pfails: 0.000, 0.010, 0.000 precover PMF: 50%:15.33 99%:17.90 get_delay: 1 set_delay: 6  state_fail: false
+#T5.8: PMF: 50%:1.00 99%:1.98 pfails: 0.000, 0.010, 0.000 precover PMF: 50%:15.33 99%:17.90 get_delay: 1 set_delay: 6  state_fail: false
+#T5.9: PMF: 50%:1.00 99%:1.98 pfails: 0.000, 0.010, 0.000 precover PMF: 50%:15.33 99%:17.90 get_delay: 1 set_delay: 6  state_fail: false
+#T4.0: PMF: 50%:1.62 99%:2.95 pfails: 0.000, 0.010, 0.000 precover PMF: 50%:15.33 99%:17.90 get_delay: 1 set_delay: 6  state_fail: false
+#T4.1: PMF: 50%:1.62 99%:2.95 pfails: 0.000, 0.010, 0.000 precover PMF: 50%:15.33 99%:17.90 get_delay: 1 set_delay: 6  state_fail: false
+#T4.2: PMF: 50%:1.62 99%:2.95 pfails: 0.000, 0.010, 0.000 precover PMF: 50%:15.33 99%:17.90 get_delay: 1 set_delay: 6  state_fail: false
+#T4.3: PMF: 50%:1.62 99%:2.95 pfails: 0.000, 0.010, 0.000 precover PMF: 50%:15.33 99%:17.90 get_delay: 1 set_delay: 6  state_fail: false
+#T4.4: PMF: 50%:1.62 99%:2.95 pfails: 0.000, 0.010, 0.000 precover PMF: 50%:15.33 99%:17.90 get_delay: 1 set_delay: 6  state_fail: false
+#T4.5: PMF: 50%:1.62 99%:2.95 pfails: 0.000, 0.010, 0.000 precover PMF: 50%:15.33 99%:17.90 get_delay: 1 set_delay: 6  state_fail: false
+#T4.6: PMF: 50%:1.62 99%:2.95 pfails: 0.000, 0.010, 0.000 precover PMF: 50%:15.33 99%:17.90 get_delay: 1 set_delay: 6  state_fail: false
+#T4.7: PMF: 50%:1.62 99%:2.95 pfails: 0.000, 0.010, 0.000 precover PMF: 50%:15.33 99%:17.90 get_delay: 1 set_delay: 6  state_fail: false
+#T4.8: PMF: 50%:1.62 99%:2.95 pfails: 0.000, 0.010, 0.000 precover PMF: 50%:15.33 99%:17.90 get_delay: 1 set_delay: 6  state_fail: false
+#T4.9: PMF: 50%:1.62 99%:2.95 pfails: 0.000, 0.010, 0.000 precover PMF: 50%:15.33 99%:17.90 get_delay: 1 set_delay: 6  state_fail: false
+#T4.10: PMF: 50%:1.62 99%:2.95 pfails: 0.000, 0.010, 0.000 precover PMF: 50%:15.33 99%:17.90 get_delay: 1 set_delay: 6  state_fail: false
+#T4.11: PMF: 50%:1.62 99%:2.95 pfails: 0.000, 0.010, 0.000 precover PMF: 50%:15.33 99%:17.90 get_delay: 1 set_delay: 6  state_fail: false
+#T4.12: PMF: 50%:1.62 99%:2.95 pfails: 0.000, 0.010, 0.000 precover PMF: 50%:15.33 99%:17.90 get_delay: 1 set_delay: 6  state_fail: false
+#T4.13: PMF: 50%:1.62 99%:2.95 pfails: 0.000, 0.010, 0.000 precover PMF: 50%:15.33 99%:17.90 get_delay: 1 set_delay: 6  state_fail: false
+#T4.14: PMF: 50%:1.62 99%:2.95 pfails: 0.000, 0.010, 0.000 precover PMF: 50%:15.33 99%:17.90 get_delay: 1 set_delay: 6  state_fail: false
+#T4.15: PMF: 50%:1.62 99%:2.95 pfails: 0.000, 0.010, 0.000 precover PMF: 50%:15.33 99%:17.90 get_delay: 1 set_delay: 6  state_fail: false
+#T3.0: PMF: 50%:2.00 99%:2.98 pfails: 0.000, 0.010, 0.000 precover PMF: 50%:15.33 99%:17.90 get_delay: 1 set_delay: 6  state_fail: false
+#T3.1: PMF: 50%:2.00 99%:2.98 pfails: 0.000, 0.010, 0.000 precover PMF: 50%:15.33 99%:17.90 get_delay: 1 set_delay: 6  state_fail: false
+#T3.2: PMF: 50%:2.00 99%:2.98 pfails: 0.000, 0.010, 0.000 precover PMF: 50%:15.33 99%:17.90 get_delay: 1 set_delay: 6  state_fail: false
+#T3.3: PMF: 50%:2.00 99%:2.98 pfails: 0.000, 0.010, 0.000 precover PMF: 50%:15.33 99%:17.90 get_delay: 1 set_delay: 6  state_fail: false
+#T3.4: PMF: 50%:2.00 99%:2.98 pfails: 0.000, 0.010, 0.000 precover PMF: 50%:15.33 99%:17.90 get_delay: 1 set_delay: 6  state_fail: false
+#T3.5: PMF: 50%:2.00 99%:2.98 pfails: 0.000, 0.010, 0.000 precover PMF: 50%:15.33 99%:17.90 get_delay: 1 set_delay: 6  state_fail: false
+#T3.6: PMF: 50%:2.00 99%:2.98 pfails: 0.000, 0.010, 0.000 precover PMF: 50%:15.33 99%:17.90 get_delay: 1 set_delay: 6  state_fail: false
+#T3.7: PMF: 50%:2.00 99%:2.98 pfails: 0.000, 0.010, 0.000 precover PMF: 50%:15.33 99%:17.90 get_delay: 1 set_delay: 6  state_fail: false
+#T3.8: PMF: 50%:2.00 99%:2.98 pfails: 0.000, 0.010, 0.000 precover PMF: 50%:15.33 99%:17.90 get_delay: 1 set_delay: 6  state_fail: false
+#T3.9: PMF: 50%:2.00 99%:2.98 pfails: 0.000, 0.010, 0.000 precover PMF: 50%:15.33 99%:17.90 get_delay: 1 set_delay: 6  state_fail: false
+#T3.10: PMF: 50%:2.00 99%:2.98 pfails: 0.000, 0.010, 0.000 precover PMF: 50%:15.33 99%:17.90 get_delay: 1 set_delay: 6  state_fail: false
+#T3.11: PMF: 50%:2.00 99%:2.98 pfails: 0.000, 0.010, 0.000 precover PMF: 50%:15.33 99%:17.90 get_delay: 1 set_delay: 6  state_fail: false
+#T3.12: PMF: 50%:2.00 99%:2.98 pfails: 0.000, 0.010, 0.000 precover PMF: 50%:15.33 99%:17.90 get_delay: 1 set_delay: 6  state_fail: false
+#T3.13: PMF: 50%:2.00 99%:2.98 pfails: 0.000, 0.010, 0.000 precover PMF: 50%:15.33 99%:17.90 get_delay: 1 set_delay: 6  state_fail: false
+#T3.14: PMF: 50%:2.00 99%:2.98 pfails: 0.000, 0.010, 0.000 precover PMF: 50%:15.33 99%:17.90 get_delay: 1 set_delay: 6  state_fail: false
+#T3.15: PMF: 50%:2.00 99%:2.98 pfails: 0.000, 0.010, 0.000 precover PMF: 50%:15.33 99%:17.90 get_delay: 1 set_delay: 6  state_fail: false
+#T2.0: PMF: 50%:0.50 99%:0.99 pfails: 0.000, 0.010, 0.000 precover PMF: 50%:15.33 99%:17.90 get_delay: 1 set_delay: 6  state_fail: false
+#T2.1: PMF: 50%:0.50 99%:0.99 pfails: 0.000, 0.010, 0.000 precover PMF: 50%:15.33 99%:17.90 get_delay: 1 set_delay: 6  state_fail: false
+#T2.2: PMF: 50%:0.50 99%:0.99 pfails: 0.000, 0.010, 0.000 precover PMF: 50%:15.33 99%:17.90 get_delay: 1 set_delay: 6  state_fail: false
+#T2.3: PMF: 50%:0.50 99%:0.99 pfails: 0.000, 0.010, 0.000 precover PMF: 50%:15.33 99%:17.90 get_delay: 1 set_delay: 6  state_fail: false
+#T2.4: PMF: 50%:0.50 99%:0.99 pfails: 0.000, 0.010, 0.000 precover PMF: 50%:15.33 99%:17.90 get_delay: 1 set_delay: 6  state_fail: false
+#T2.5: PMF: 50%:0.50 99%:0.99 pfails: 0.000, 0.010, 0.000 precover PMF: 50%:15.33 99%:17.90 get_delay: 1 set_delay: 6  state_fail: false
+#T1.0: PMF: 50%:0.62 99%:1.95 pfails: 0.000, 0.010, 0.000 precover PMF: 50%:15.33 99%:17.90 get_delay: 1 set_delay: 6  state_fail: false
+#T1.1: PMF: 50%:0.62 99%:1.95 pfails: 0.000, 0.010, 0.000 precover PMF: 50%:15.33 99%:17.90 get_delay: 1 set_delay: 6  state_fail: false
+#T1.2: PMF: 50%:0.62 99%:1.95 pfails: 0.000, 0.010, 0.000 precover PMF: 50%:15.33 99%:17.90 get_delay: 1 set_delay: 6  state_fail: false
+#T1.3: PMF: 50%:0.62 99%:1.95 pfails: 0.000, 0.010, 0.000 precover PMF: 50%:15.33 99%:17.90 get_delay: 1 set_delay: 6  state_fail: false
+#T1.4: PMF: 50%:0.62 99%:1.95 pfails: 0.000, 0.010, 0.000 precover PMF: 50%:15.33 99%:17.90 get_delay: 1 set_delay: 6  state_fail: false
+#T1.5: PMF: 50%:0.62 99%:1.95 pfails: 0.000, 0.010, 0.000 precover PMF: 50%:15.33 99%:17.90 get_delay: 1 set_delay: 6  state_fail: false
+#T1.6: PMF: 50%:0.62 99%:1.95 pfails: 0.000, 0.010, 0.000 precover PMF: 50%:15.33 99%:17.90 get_delay: 1 set_delay: 6  state_fail: false
+#T1.7: PMF: 50%:0.62 99%:1.95 pfails: 0.000, 0.010, 0.000 precover PMF: 50%:15.33 99%:17.90 get_delay: 1 set_delay: 6  state_fail: false
+#Source (M=1000): PMF: 50%: 503.00 90%:503.80 99%:503.98 99.9%:504.00
+#Received 6508 packets!
+#Response times CDF:
+30 0.484019668101 0.484019668101
+31 0.375384142594 0.859403810695
+32 0.112323294407 0.971727105101
+33 0.023355869699 0.995082974800
+34 0.004456054087 0.999539028888
+35 0.000307314075 0.999846342963
+36 0.000153657037 1.000000000000
+#Inter-arrival sink times CDF:
+# 1265 0.333333333333 0.333333333333
+# 1645 0.333333333333 0.666666666667
+# 1799 0.333333333333 1.000000000000
+#ASIT reverse CDF:
+#% 1799 0.000301340034 0.999698659966
+#% 1645 0.000275544389 0.999423115578
+#% 1265 0.000211892797 0.999211222781
+#Stats:
+#Generated Packets:     912120
+#Dropped   Packets:       6990 /Routed= 0.062271714922
+#Failed    Packets:      16398 /Routed= 0.146084632517
+#Resend    Packets:      56125 /Routed= 0.500000000000
+#Routed    Packets:     112250
+#Sink / Source:     6508 / 11404 = 0.570676955454
+#Position 0 is not a queue
+#Queue T1 1.0 active: 2648 / 6000 = 0.441333333333, failed: 811 / 6000 = 0.135166666667, blocked: 0 / 6000 = 0.000000000000; total: 0.576500000000
+#Queue T1 1.1 active: 2670 / 6000 = 0.445000000000, failed: 860 / 6000 = 0.143333333333, blocked: 1 / 6000 = 0.000166666667; total: 0.588500000000
+#Queue T1 1.2 active: 2586 / 6000 = 0.431000000000, failed: 891 / 6000 = 0.148500000000, blocked: 0 / 6000 = 0.000000000000; total: 0.579500000000
+#Queue T1 1.3 active: 2658 / 6000 = 0.443000000000, failed: 792 / 6000 = 0.132000000000, blocked: 0 / 6000 = 0.000000000000; total: 0.575000000000
+#Queue T1 1.4 active: 2662 / 6000 = 0.443666666667, failed: 694 / 6000 = 0.115666666667, blocked: 0 / 6000 = 0.000000000000; total: 0.559333333333
+#Queue T1 1.5 active: 2602 / 6000 = 0.433666666667, failed: 942 / 6000 = 0.157000000000, blocked: 0 / 6000 = 0.000000000000; total: 0.590666666667
+#Queue T1 1.6 active: 2693 / 6000 = 0.448833333333, failed: 830 / 6000 = 0.138333333333, blocked: 0 / 6000 = 0.000000000000; total: 0.587166666667
+#Queue T1 1.7 active: 2628 / 6000 = 0.438000000000, failed: 953 / 6000 = 0.158833333333, blocked: 0 / 6000 = 0.000000000000; total: 0.596833333333
+#Queue T2 2.0 active: 2721 / 6000 = 0.453500000000, failed: 898 / 6000 = 0.149666666667, blocked: 0 / 6000 = 0.000000000000; total: 0.603166666667
+#Queue T2 2.1 active: 2910 / 6000 = 0.485000000000, failed: 555 / 6000 = 0.092500000000, blocked: 0 / 6000 = 0.000000000000; total: 0.577500000000
+#Queue T2 2.2 active: 2856 / 6000 = 0.476000000000, failed: 640 / 6000 = 0.106666666667, blocked: 0 / 6000 = 0.000000000000; total: 0.582666666667
+#Queue T2 2.3 active: 2805 / 6000 = 0.467500000000, failed: 765 / 6000 = 0.127500000000, blocked: 0 / 6000 = 0.000000000000; total: 0.595000000000
+#Queue T2 2.4 active: 2723 / 6000 = 0.453833333333, failed: 904 / 6000 = 0.150666666667, blocked: 0 / 6000 = 0.000000000000; total: 0.604500000000
+#Queue T2 2.5 active: 2801 / 6000 = 0.466833333333, failed: 831 / 6000 = 0.138500000000, blocked: 0 / 6000 = 0.000000000000; total: 0.605333333333
+#Queue T3 3.0 active: 2473 / 6000 = 0.412166666667, failed: 789 / 6000 = 0.131500000000, blocked: 0 / 6000 = 0.000000000000; total: 0.543666666667
+#Queue T3 3.1 active: 2377 / 6000 = 0.396166666667, failed: 952 / 6000 = 0.158666666667, blocked: 0 / 6000 = 0.000000000000; total: 0.554833333333
+#Queue T3 3.2 active: 2467 / 6000 = 0.411166666667, failed: 761 / 6000 = 0.126833333333, blocked: 0 / 6000 = 0.000000000000; total: 0.538000000000
+#Queue T3 3.3 active: 2412 / 6000 = 0.402000000000, failed: 792 / 6000 = 0.132000000000, blocked: 0 / 6000 = 0.000000000000; total: 0.534000000000
+#Queue T3 3.4 active: 2506 / 6000 = 0.417666666667, failed: 704 / 6000 = 0.117333333333, blocked: 0 / 6000 = 0.000000000000; total: 0.535000000000
+#Queue T3 3.5 active: 2443 / 6000 = 0.407166666667, failed: 850 / 6000 = 0.141666666667, blocked: 0 / 6000 = 0.000000000000; total: 0.548833333333
+#Queue T3 3.6 active: 2411 / 6000 = 0.401833333333, failed: 744 / 6000 = 0.124000000000, blocked: 0 / 6000 = 0.000000000000; total: 0.525833333333
+#Queue T3 3.7 active: 2374 / 6000 = 0.395666666667, failed: 781 / 6000 = 0.130166666667, blocked: 0 / 6000 = 0.000000000000; total: 0.525833333333
+#Queue T3 3.8 active: 2389 / 6000 = 0.398166666667, failed: 994 / 6000 = 0.165666666667, blocked: 0 / 6000 = 0.000000000000; total: 0.563833333333
+#Queue T3 3.9 active: 2527 / 6000 = 0.421166666667, failed: 731 / 6000 = 0.121833333333, blocked: 0 / 6000 = 0.000000000000; total: 0.543000000000
+#Queue T3 3.10 active: 2446 / 6000 = 0.407666666667, failed: 810 / 6000 = 0.135000000000, blocked: 0 / 6000 = 0.000000000000; total: 0.542666666667
+#Queue T3 3.11 active: 2437 / 6000 = 0.406166666667, failed: 840 / 6000 = 0.140000000000, blocked: 0 / 6000 = 0.000000000000; total: 0.546166666667
+#Queue T3 3.12 active: 2475 / 6000 = 0.412500000000, failed: 755 / 6000 = 0.125833333333, blocked: 0 / 6000 = 0.000000000000; total: 0.538333333333
+#Queue T3 3.13 active: 2460 / 6000 = 0.410000000000, failed: 815 / 6000 = 0.135833333333, blocked: 0 / 6000 = 0.000000000000; total: 0.545833333333
+#Queue T3 3.14 active: 2408 / 6000 = 0.401333333333, failed: 848 / 6000 = 0.141333333333, blocked: 0 / 6000 = 0.000000000000; total: 0.542666666667
+#Queue T3 3.15 active: 2451 / 6000 = 0.408500000000, failed: 806 / 6000 = 0.134333333333, blocked: 0 / 6000 = 0.000000000000; total: 0.542833333333
+#Queue T4 4.0 active: 1885 / 6000 = 0.314166666667, failed: 915 / 6000 = 0.152500000000, blocked: 0 / 6000 = 0.000000000000; total: 0.466666666667
+#Queue T4 4.1 active: 1870 / 6000 = 0.311666666667, failed: 811 / 6000 = 0.135166666667, blocked: 0 / 6000 = 0.000000000000; total: 0.446833333333
+#Queue T4 4.2 active: 1905 / 6000 = 0.317500000000, failed: 810 / 6000 = 0.135000000000, blocked: 0 / 6000 = 0.000000000000; total: 0.452500000000
+#Queue T4 4.3 active: 1906 / 6000 = 0.317666666667, failed: 754 / 6000 = 0.125666666667, blocked: 0 / 6000 = 0.000000000000; total: 0.443333333333
+#Queue T4 4.4 active: 1887 / 6000 = 0.314500000000, failed: 733 / 6000 = 0.122166666667, blocked: 0 / 6000 = 0.000000000000; total: 0.436666666667
+#Queue T4 4.5 active: 1879 / 6000 = 0.313166666667, failed: 825 / 6000 = 0.137500000000, blocked: 0 / 6000 = 0.000000000000; total: 0.450666666667
+#Queue T4 4.6 active: 1796 / 6000 = 0.299333333333, failed: 884 / 6000 = 0.147333333333, blocked: 0 / 6000 = 0.000000000000; total: 0.446666666667
+#Queue T4 4.7 active: 1920 / 6000 = 0.320000000000, failed: 627 / 6000 = 0.104500000000, blocked: 0 / 6000 = 0.000000000000; total: 0.424500000000
+#Queue T4 4.8 active: 1808 / 6000 = 0.301333333333, failed: 905 / 6000 = 0.150833333333, blocked: 0 / 6000 = 0.000000000000; total: 0.452166666667
+#Queue T4 4.9 active: 1952 / 6000 = 0.325333333333, failed: 684 / 6000 = 0.114000000000, blocked: 0 / 6000 = 0.000000000000; total: 0.439333333333
+#Queue T4 4.10 active: 1851 / 6000 = 0.308500000000, failed: 764 / 6000 = 0.127333333333, blocked: 0 / 6000 = 0.000000000000; total: 0.435833333333
+#Queue T4 4.11 active: 1798 / 6000 = 0.299666666667, failed: 954 / 6000 = 0.159000000000, blocked: 0 / 6000 = 0.000000000000; total: 0.458666666667
+#Queue T4 4.12 active: 1931 / 6000 = 0.321833333333, failed: 714 / 6000 = 0.119000000000, blocked: 0 / 6000 = 0.000000000000; total: 0.440833333333
+#Queue T4 4.13 active: 1785 / 6000 = 0.297500000000, failed: 1040 / 6000 = 0.173333333333, blocked: 0 / 6000 = 0.000000000000; total: 0.470833333333
+#Queue T4 4.14 active: 1832 / 6000 = 0.305333333333, failed: 849 / 6000 = 0.141500000000, blocked: 0 / 6000 = 0.000000000000; total: 0.446833333333
+#Queue T4 4.15 active: 1760 / 6000 = 0.293333333333, failed: 958 / 6000 = 0.159666666667, blocked: 0 / 6000 = 0.000000000000; total: 0.453000000000
+#Queue T5 5.0 active: 2119 / 6000 = 0.353166666667, failed: 786 / 6000 = 0.131000000000, blocked: 1 / 6000 = 0.000166666667; total: 0.484333333333
+#Queue T5 5.1 active: 2147 / 6000 = 0.357833333333, failed: 774 / 6000 = 0.129000000000, blocked: 0 / 6000 = 0.000000000000; total: 0.486833333333
+#Queue T5 5.2 active: 2145 / 6000 = 0.357500000000, failed: 859 / 6000 = 0.143166666667, blocked: 0 / 6000 = 0.000000000000; total: 0.500666666667
+#Queue T5 5.3 active: 2148 / 6000 = 0.358000000000, failed: 781 / 6000 = 0.130166666667, blocked: 0 / 6000 = 0.000000000000; total: 0.488166666667
+#Queue T5 5.4 active: 1952 / 6000 = 0.325333333333, failed: 1151 / 6000 = 0.191833333333, blocked: 0 / 6000 = 0.000000000000; total: 0.517166666667
+#Queue T5 5.5 active: 2028 / 6000 = 0.338000000000, failed: 1003 / 6000 = 0.167166666667, blocked: 0 / 6000 = 0.000000000000; total: 0.505166666667
+#Queue T5 5.6 active: 2070 / 6000 = 0.345000000000, failed: 837 / 6000 = 0.139500000000, blocked: 0 / 6000 = 0.000000000000; total: 0.484500000000
+#Queue T5 5.7 active: 2223 / 6000 = 0.370500000000, failed: 589 / 6000 = 0.098166666667, blocked: 0 / 6000 = 0.000000000000; total: 0.468666666667
+#Queue T5 5.8 active: 2129 / 6000 = 0.354833333333, failed: 788 / 6000 = 0.131333333333, blocked: 0 / 6000 = 0.000000000000; total: 0.486166666667
+#Queue T5 5.9 active: 2199 / 6000 = 0.366500000000, failed: 760 / 6000 = 0.126666666667, blocked: 1 / 6000 = 0.000166666667; total: 0.493333333333
+#Queue T6 6.0 active: 1952 / 6000 = 0.325333333333, failed: 676 / 6000 = 0.112666666667, blocked: 0 / 6000 = 0.000000000000; total: 0.438000000000
+#Queue T6 6.1 active: 1872 / 6000 = 0.312000000000, failed: 936 / 6000 = 0.156000000000, blocked: 0 / 6000 = 0.000000000000; total: 0.468000000000
+#Queue T6 6.2 active: 1877 / 6000 = 0.312833333333, failed: 844 / 6000 = 0.140666666667, blocked: 0 / 6000 = 0.000000000000; total: 0.453500000000
+#Queue T6 6.3 active: 1874 / 6000 = 0.312333333333, failed: 893 / 6000 = 0.148833333333, blocked: 0 / 6000 = 0.000000000000; total: 0.461166666667
+#Queue T6 6.4 active: 1927 / 6000 = 0.321166666667, failed: 692 / 6000 = 0.115333333333, blocked: 0 / 6000 = 0.000000000000; total: 0.436500000000
+#Queue T6 6.5 active: 1853 / 6000 = 0.308833333333, failed: 1006 / 6000 = 0.167666666667, blocked: 0 / 6000 = 0.000000000000; total: 0.476500000000
+#Total   active time: 23.216500000000
+#Average active time: 0.374459677419
+#Minimum active time: 0.293333333333
+#Maximum active time: 0.485000000000

@@ -1,0 +1,43 @@
+#WARNING: 0 execution time is possible... Strange effects might happen!
+#WARNING: 0 execution time is possible... Strange effects might happen!
+#WARNING: 0 execution time is possible... Strange effects might happen!
+#DAG deadline: 0
+#Ts (2 outputs, 0 inputs)
+#	Outputs:T0 T1 
+#T0 (1 outputs, 1 inputs)
+#	Outputs:T2 
+#T1 (1 outputs, 1 inputs)
+#	Outputs:T2 
+#T2 (0 outputs, 2 inputs)
+#	Outputs:
+#Setting seed 1
+#T2: PMF: 50%:0.00 99%:1.90 no failures  stateless
+#T1: PMF: 50%:0.33 99%:1.90 no failures  stateless
+#T0: PMF: 50%:0.33 99%:1.90 no failures  stateless
+#Source (M=1): PMF: 50%: 1.17 90%:1.83 99%:1.98 99.9%:2.00
+#Received 37510 packets!
+#Response times CDF:
+0 0.026392961877 0.026392961877
+1 0.334950679819 0.361343641696
+2 0.403359104239 0.764702745934
+3 0.190589176220 0.955291922154
+4 0.040949080245 0.996241002399
+5 0.003652359371 0.999893361770
+6 0.000106638230 1.000000000000
+#Inter-arrival sink times CDF:
+#ASIT reverse CDF:
+#Stats:
+#Generated Packets:      75024
+#Dropped   Packets:          0
+#Failed    Packets:          0
+#Resend    Packets:          0
+#Routed    Packets:          0
+#Sink / Source:     37510 / 37512 = 0.999946683728
+#Position 0 is not a queue
+#Queue T0 1.0 active: 30000 / 60000 = 0.500000000000, failed: 0 / 60000 = 0.000000000000, blocked: 0 / 60000 = 0.000000000000; total: 0.500000000000
+#Queue T1 2.0 active: 30237 / 60000 = 0.503950000000, failed: 0 / 60000 = 0.000000000000, blocked: 0 / 60000 = 0.000000000000; total: 0.503950000000
+#Queue T2 3.0 active: 22434 / 60000 = 0.373900000000, failed: 0 / 60000 = 0.000000000000, blocked: 0 / 60000 = 0.000000000000; total: 0.373900000000
+#Total   active time: 1.377850000000
+#Average active time: 0.459283333333
+#Minimum active time: 0.373900000000
+#Maximum active time: 0.503950000000

@@ -1,0 +1,30 @@
+#DAG deadline: 0
+#T0 (1 outputs, 0 inputs)
+#	Outputs:T1 
+#T1 (0 outputs, 1 inputs)
+#	Outputs:
+#Setting seed 1
+#T1: PMF: 50%:0.62 99%:1.95 no failures  cached: true warmed: false miss_rate: 1000 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 5 set_cache_delay: 0 set_backend_delay: 5 ttl: 500 state_fail: false
+#Source (M=1): PMF: 50%: 2.00 90%:2.80 99%:2.98 99.9%:3.00
+#Received 24007 packets!
+#Response times CDF:
+1 0.797808972383 0.797808972383
+2 0.202066064065 0.999875036448
+3 0.000041654517 0.999916690965
+5 0.000041654517 0.999958345483
+6 0.000041654517 1.000000000000
+#Inter-arrival sink times CDF:
+#ASIT reverse CDF:
+#Stats:
+#Generated Packets:      24007
+#Dropped   Packets:          0 /Routed= 0.000000000000
+#Failed    Packets:          0 /Routed= 0.000000000000
+#Resend    Packets:          0 /Routed= 0.000000000000
+#Routed    Packets:      24007
+#Sink / Source:     24007 / 24007 = 1.000000000000
+#Position 0 is not a queue
+#Queue T1 1.0 active: 28857 / 60000 = 0.480950000000, failed: 0 / 60000 = 0.000000000000, blocked: 5 / 60000 = 0.000083333333; total: 0.481033333333
+#Total   active time: 0.480950000000
+#Average active time: 0.480950000000
+#Minimum active time: 0.480950000000
+#Maximum active time: 0.480950000000

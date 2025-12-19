@@ -1,0 +1,58 @@
+#DAG deadline: 0
+#T0 (1 outputs, 0 inputs)
+#	Outputs:T1 
+#T1 (0 outputs, 1 inputs)
+#	Outputs:
+#Setting seed 1
+#T1.0: PMF: 50%:0.62 99%:1.95 no failures  stateless
+#T1.1: PMF: 50%:0.62 99%:1.95 no failures  stateless
+#Source (M=1): PMF: 50%: 1.00 90%:1.80 99%:1.98 99.9%:2.00
+Ran for 1000 packets; now cloning...  Cloned!!!
+#Received 998 packets!
+#Response times CDF:
+1 0.824649298597 0.824649298597
+2 0.146292585170 0.970941883768
+3 0.017034068136 0.987975951904
+4 0.012024048096 1.000000000000
+#Inter-arrival sink times CDF:
+#ASIT reverse CDF:
+#Received 998 packets!
+#Response times CDF:
+1 0.824649298597 0.824649298597
+2 0.146292585170 0.970941883768
+3 0.017034068136 0.987975951904
+4 0.012024048096 1.000000000000
+#Inter-arrival sink times CDF:
+#ASIT reverse CDF:
+#Received 39896 packets!
+#Response times CDF:
+1 0.812462402246 0.812462402246
+2 0.162948666533 0.975411068779
+3 0.021355524363 0.996766593142
+4 0.003057950672 0.999824543814
+5 0.000175456186 1.000000000000
+#Inter-arrival sink times CDF:
+#ASIT reverse CDF:
+#Received 39896 packets!
+#Response times CDF:
+1 0.812462402246 0.812462402246
+2 0.162948666533 0.975411068779
+3 0.021355524363 0.996766593142
+4 0.003057950672 0.999824543814
+5 0.000175456186 1.000000000000
+#Inter-arrival sink times CDF:
+#ASIT reverse CDF:
+#Stats:
+#Generated Packets:      79794
+#Dropped   Packets:          0 /Routed= 0.000000000000
+#Failed    Packets:          0 /Routed= 0.000000000000
+#Resend    Packets:      39897 /Routed= 0.500000000000
+#Routed    Packets:      79794
+#Sink / Source:     39896 / 39897 = 0.999974935459
+#Position 0 is not a queue
+#Queue T1 1.0 active: 47840 / 60000 = 0.797333333333, failed: 0 / 60000 = 0.000000000000, blocked: 0 / 60000 = 0.000000000000; total: 0.797333333333
+#Queue T1 1.1 active: 47989 / 60000 = 0.799816666667, failed: 0 / 60000 = 0.000000000000, blocked: 0 / 60000 = 0.000000000000; total: 0.799816666667
+#Total   active time: 1.597150000000
+#Average active time: 0.798575000000
+#Minimum active time: 0.797333333333
+#Maximum active time: 0.799816666667

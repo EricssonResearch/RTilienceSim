@@ -1,0 +1,5 @@
+digraph test {
+    "T0" [c="[0.0,0.0,0.5,0.5]"];
+    "T1" [c="[0.0,0.8,0.2]",state_type="remote",state_set="5",state_get="5",state_cached="2",state_ttl="500",state_missratio="1000",state_get_cache="0",state_set_cache="0",state_write_through="0",state_read_through="0",state_warmed="0"];
+    "T0" -> "T1";
+}

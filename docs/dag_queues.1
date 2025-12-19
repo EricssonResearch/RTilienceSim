@@ -1,0 +1,332 @@
+.TH DAG_QUEUES 1 "2024" "Fault-Tolerant Cloud Simulator" "User Commands"
+.SH NAME
+dag_queues \- fault-tolerant distributed systems simulator using directed acyclic graphs
+.SH SYNOPSIS
+.B dag_queues
+[\fIOPTIONS\fR] \fIdag.dot\fR
+.SH DESCRIPTION
+.B dag_queues
+is a discrete-event simulator for fault-tolerant distributed systems modeled as directed acyclic graphs (DAGs). It simulates queueing networks with failure and recovery mechanisms, state management, and various load balancing strategies.
+
+The simulator reads a DAG specification from a DOT file and simulates packet flow through the network, collecting statistics on response times, failure rates, and system performance under various fault conditions.
+
+.SH OPTIONS
+.TP
+.BR \-l " " \fImax_t\fR
+Set simulation time limit (default: unlimited)
+.TP
+.BR \-q " " \fIqlen\fR
+Set global queue length limit
+.TP
+.BR \-Q " " \fIresend_qlen\fR
+Set resend queue length limit
+.TP
+.BR \-s " " \fIrnd_seed\fR
+Set random number generator seed (default: current time)
+.TP
+.BR \-r
+Enable internal random number generator
+.TP
+.BR \-n " " \fInotify\fR
+Set number of progress reports during simulation
+.TP
+.BR \-f " " \fIpfail\fR
+Set global failure probability (0.0-1.0)
+.TP
+.BR \-h " " \fIphealthy\fR
+Set global healing/recovery probability (0.0-1.0)
+.TP
+.BR \-m
+Enables multiserver queues, in most cases this should not be used
+.TP
+.BR \-x
+Enables slotted operation, in most cases this should not be used
+.TP
+.BR \-T " " \fI{distributed|remote}\fR
+Enable stateful operation and set state type
+.TP
+.BR \-S " " \fIset-delay\fR
+Set state write delay (time units)
+.TP
+.BR \-G " " \fIget-delay\fR
+Set state read delay (time units)
+.TP
+.BR \-B " " \fI{rr|sticky|semisticky}\fR
+Select load balancing strategy (default: rr - round robin)
+.TP
+.BR \-v " " \fI{all,state,dag,balance,splitting}\fR
+Enable verbose output for specified modules (comma-separated)
+.TP
+.BR \-t " " \fItrace-file\fR
+Write execution trace to specified file
+.TP
+.BR \-F
+Enable state failure when queue fails
+.TP
+.BR \-X " " \fIsplitting-conf-file\fR
+Enable splitting simulation with configuration file
+.TP
+.BR \-o " " \fIcdf-output-file\fR
+Write cumulative distribution function to file
+.TP
+.BR \-O " " \fIresponse-times-file\fR
+Save all response times to specified file
+.TP
+.BR \-C " " \fIpackets\fR
+Clone simulation state after specified number of packets (testing)
+.TP
+.BR \-e " " \fIconfidence\fR
+Set confidence level for DKW confidence bands
+
+.SH DOT FILE FORMAT
+The DAG specification uses the Graphviz DOT format with custom node and graph attributes.
+
+.SS Graph Attributes
+.TP
+.B deadline=\fIN\fR
+End-to-end deadline for the entire DAG (1-9999 time units)
+
+.SS Node Attributes
+.TP
+.B c="\fIpmf\fR"
+Probability mass function for execution/service time. Format: [p0,p1,p2,...] or {t0:p0,t1:p1,...} (e.g., "[0.0,0.5,0.3,0.2]" or "{100:0.1,101:0.9}")
+.TP
+.B type="\fI{critical|timeout|partial_dl|cpercent|dynamic}\fR"
+Node execution type:
+.RS
+.IP \(bu 2
+\fBcritical\fR: Replicate directly to all instances
+.IP \(bu 2
+\fBtimeout\fR: Send retry after timeout
+.IP \(bu 2
+\fBpartial_dl\fR: Send retry after timeout related to request timestamp from first node
+.IP \(bu 2
+\fBcpercent\fR: Send retry at timeout related to percentage of execution time PMF
+.IP \(bu 2
+\fBdynamic\fR: Dynamic scheduling
+.RE
+.TP
+.B m=\fIN\fR
+Number of replicas/servers for this node
+.TP
+.B offset_type="\fI{zero|uniform|uniprob}\fR"
+For source nodes with m>1, how different flows are distributed: zero offset, exact uniform distribution, or probabilistic uniform distribution over the c PMF
+.TP
+.B tout=\fIN\fR
+Timeout value (time units, for timeout and cpercent types)
+.TP
+.B dline=\fIN\fR
+Partial deadline (time units, for partial_dl type)
+.TP
+.B lb_type="\fI{rr|sticky|semisticky}\fR"
+Load balancing type: rr=round robin, sticky=flows use same instance for each request, semisticky=may change when instance is faulty
+.TP
+.B pfail_before=\fIP\fR
+Probability of failure before execution (0.0-1.0)
+.TP
+.B pfail_during=\fIP\fR
+Probability of failure during execution (0.0-1.0)
+.TP
+.B pfail_after=\fIP\fR
+Probability of failure after execution (0.0-1.0)
+.TP
+.B precover=\fIP\fR
+Probability of recovery from during faults (0.0-1.0). Alternative to pmf_recover
+.TP
+.B pmf_recover="\fIpmf\fR"
+Recovery time probability mass function
+.TP
+.B qlen=\fIN\fR
+Queue length limit for this node
+.TP
+.B resend_qlen=\fIN\fR
+Resend queue length limit
+.TP
+.B state_type="\fI{distributed|remote}\fR"
+State management type
+.TP
+.B state_get=\fIN\fR
+State read time (time units)
+.TP
+.B state_set=\fIN\fR
+State write time (time units)
+.TP
+.B state_cached=\fI{0|1|2}\fR
+State caching: 0=no cache, 1=statistic cache, 2=explicit cache (instance has used the state)
+.TP
+.B state_get_cache=\fIN\fR
+Cached state read time
+.TP
+.B state_set_cache=\fIN\fR
+Cached state write time
+.TP
+.B state_ttl=\fIN\fR
+State cache time-to-live
+.TP
+.B state_missratio=\fIN\fR
+Cache miss ratio (percentage)
+.TP
+.B state_warmed=\fI{0|1}\fR
+Whether cache starts warmed
+.TP
+.B state_writethrough=\fI{0|1}\fR
+Enable write-through caching
+.TP
+.B state_readthrough=\fI{0|1}\fR
+Enable read-through caching
+.TP
+.B fail_state=\fI{0|1}\fR
+Whether state fails when queue fails
+
+.SS Example DOT Files
+.nf
+# Complex DAG with mixed PMF formats
+digraph test {
+    "Ts" [c="{11:0.5,12:0.5}"];
+    "T1" [c="[0.0,0.8,0.2]"];
+    "T2" [c="[0.0,1.0]"];
+    "T3" [c="[0.0,0.0,0.5,0.5]"];
+    "T4" [c="{3:0.8,4:0.2}"];
+    "T5" [c="[0.0,0.5,0.5]"];
+    "T6" [c="[0.0,1.0]"];
+    "Ts" -> "T1";
+    "T1" -> "T2";
+    "T1" -> "T3";
+    "T2" -> "T4";
+    "T3" -> "T4";
+    "T3" -> "T5";
+    "T4" -> "T6";
+    "T5" -> "T6";
+}
+
+# Distributed state example
+digraph test {
+    "T0" [c="[0.0,0.0,0.5,0.5]"];
+    "T1" [c="[0.0,0.8,0.2]",state_type="distributed",
+           state_set="1",state_get="1"];
+    "T0" -> "T1";
+}
+.fi
+
+.SH SPLITTING CONFIGURATION FILE FORMAT
+When using the \fB-X\fR option, a splitting configuration file controls advanced simulation splitting techniques.
+
+.SS Configuration Parameters
+.TP
+.B splitting_method = \fI{RESTART|DPR}\fR
+Splitting algorithm to use
+.TP
+.B splits = [\fIN1, N2, ...\fR]
+Splitting factors for RESTART method
+.TP
+.B levels = [\fIL1, L2, ...\fR]
+Splitting levels for RESTART method
+.TP
+.B splitting_factors = [\fIF1, F2, ...\fR]
+Oversampling factors for DPR method
+.TP
+.B splitting_factors_geometric = [\fIr, N\fR]
+Geometric series parameters: ratio \fIr\fR, \fIN\fR subsets
+.TP
+.B autotune = \fI{true|false}\fR
+Enable automatic parameter tuning
+.TP
+.B autotune_max_subsets = \fIN\fR
+Maximum subsets for autotuning
+.TP
+.B autotune_samples = \fIN\fR
+Samples for exploratory analysis
+.TP
+.B autotune_max_itrs = \fIN\fR
+Maximum autotuning iterations
+.TP
+.B autotune_hmin_frac = \fIF\fR
+Minimum fraction for subset updates
+
+.SS Example Splitting Configuration
+.nf
+splitting_method = DPR
+splitting_factors_geometric = [1.45, 20]
+autotune = false
+.fi
+
+.SH OUTPUT
+The simulator produces several types of output:
+
+.SS Statistics
+.IP \(bu 2
+Generated, dropped, failed, and resent packet counts
+.IP \(bu 2
+Response time distributions and percentiles
+.IP \(bu 2
+Queue utilization and failure statistics
+.IP \(bu 2
+State management performance metrics
+.IP \(bu 2
+SIT (Service Interruption Time) CDF output
+
+.SS Files
+.IP \(bu 2
+CDF output file (with \fB-o\fR option)
+.IP \(bu 2
+Response times file (with \fB-O\fR option)
+.IP \(bu 2
+Trace file (with \fB-t\fR option)
+
+.SH EXAMPLES
+.TP
+Basic simulation:
+.nf
+dag_queues -l 10000 -s 42 example.dot
+.fi
+.TP
+Simulation with failures and state management:
+.nf
+dag_queues -l 10000 -f 0.1 -h 0.9 -T distributed -S 10 -G 5 system.dot
+.fi
+.TP
+Splitting simulation with configuration:
+.nf
+dag_queues -l 10000 -X splitting.cfg -o results.cdf complex_dag.dot
+.fi
+.TP
+Verbose simulation with tracing:
+.nf
+dag_queues -l 10000 -v all -t trace.txt -O response_times.txt dag.dot
+.fi
+
+.SH EXIT STATUS
+.TP
+.B 0
+Successful completion
+.TP
+.B 1
+Error in command line arguments or file I/O
+.TP
+.B -1
+Error in DAG validation or simulation setup
+
+.SH FILES
+.TP
+.I *.dot
+DAG specification files in Graphviz DOT format
+.TP
+.I *.cfg
+Splitting configuration files
+.TP
+.I /tmp/splitting_results/
+Temporary directory for splitting simulation results
+
+.SH SEE ALSO
+.BR dot (1),
+.BR graphviz (7)
+
+.SH AUTHOR
+Ericsson AB
+
+.SH BUGS
+Report bugs to the project maintainers.
+
+.SH COPYRIGHT
+Copyright (c) Ericsson AB. Licensed under the MIT License.
+This is free software; see the source for copying conditions.

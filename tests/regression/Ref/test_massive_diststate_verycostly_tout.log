@@ -1,0 +1,103 @@
+#DAG deadline: 0
+#Ts (1 outputs, 0 inputs)
+#	Outputs:T1 
+#T1 (2 outputs, 1 inputs)
+#	Outputs:T2 T3 
+#T2 (1 outputs, 1 inputs)
+#	Outputs:T4 
+#T3 (2 outputs, 1 inputs)
+#	Outputs:T4 T5 
+#T4 (1 outputs, 2 inputs)
+#	Outputs:T6 
+#T5 (1 outputs, 1 inputs)
+#	Outputs:T6 
+#T6 (0 outputs, 2 inputs)
+#	Outputs:
+#Setting seed 1
+#T6.0: PMF: 50%:0.50 99%:0.99 no failures  get_delay: 6 set_delay: 6  state_fail: false
+#T6.1: PMF: 50%:0.50 99%:0.99 no failures  get_delay: 6 set_delay: 6  state_fail: false
+#T6.2: PMF: 50%:0.50 99%:0.99 no failures  get_delay: 6 set_delay: 6  state_fail: false
+#T5.0: PMF: 50%:1.00 99%:1.98 no failures  get_delay: 6 set_delay: 6  state_fail: false
+#T5.1: PMF: 50%:1.00 99%:1.98 no failures  get_delay: 6 set_delay: 6  state_fail: false
+#T5.2: PMF: 50%:1.00 99%:1.98 no failures  get_delay: 6 set_delay: 6  state_fail: false
+#T5.3: PMF: 50%:1.00 99%:1.98 no failures  get_delay: 6 set_delay: 6  state_fail: false
+#T4.0: PMF: 50%:2.62 99%:3.95 no failures  get_delay: 6 set_delay: 6  state_fail: false
+#T4.1: PMF: 50%:2.62 99%:3.95 no failures  get_delay: 6 set_delay: 6  state_fail: false
+#T4.2: PMF: 50%:2.62 99%:3.95 no failures  get_delay: 6 set_delay: 6  state_fail: false
+#T4.3: PMF: 50%:2.62 99%:3.95 no failures  get_delay: 6 set_delay: 6  state_fail: false
+#T4.4: PMF: 50%:2.62 99%:3.95 no failures  get_delay: 6 set_delay: 6  state_fail: false
+#T4.5: PMF: 50%:2.62 99%:3.95 no failures  get_delay: 6 set_delay: 6  state_fail: false
+#T4.6: PMF: 50%:2.62 99%:3.95 no failures  get_delay: 6 set_delay: 6  state_fail: false
+#T4.7: PMF: 50%:2.62 99%:3.95 no failures  get_delay: 6 set_delay: 6  state_fail: false
+#T3.0: PMF: 50%:2.00 99%:2.98 no failures  get_delay: 6 set_delay: 6  state_fail: false
+#T3.1: PMF: 50%:2.00 99%:2.98 no failures  get_delay: 6 set_delay: 6  state_fail: false
+#T3.2: PMF: 50%:2.00 99%:2.98 no failures  get_delay: 6 set_delay: 6  state_fail: false
+#T3.3: PMF: 50%:2.00 99%:2.98 no failures  get_delay: 6 set_delay: 6  state_fail: false
+#T3.4: PMF: 50%:2.00 99%:2.98 no failures  get_delay: 6 set_delay: 6  state_fail: false
+#T3.5: PMF: 50%:2.00 99%:2.98 no failures  get_delay: 6 set_delay: 6  state_fail: false
+#T2.0: PMF: 50%:0.50 99%:0.99 no failures  get_delay: 6 set_delay: 6  state_fail: false
+#T2.1: PMF: 50%:0.50 99%:0.99 no failures  get_delay: 6 set_delay: 6  state_fail: false
+#T2.2: PMF: 50%:0.50 99%:0.99 no failures  get_delay: 6 set_delay: 6  state_fail: false
+#T1.0: PMF: 50%:0.62 99%:1.95 no failures  get_delay: 6 set_delay: 6  state_fail: false
+#T1.1: PMF: 50%:0.62 99%:1.95 no failures  get_delay: 6 set_delay: 6  state_fail: false
+#T1.2: PMF: 50%:0.62 99%:1.95 no failures  get_delay: 6 set_delay: 6  state_fail: false
+#Source (M=1000): PMF: 50%: 503.00 90%:503.80 99%:503.98 99.9%:504.00
+#Received 11333 packets!
+#Response times CDF:
+31 0.121856525192 0.121856525192
+32 0.252007411983 0.373863937175
+33 0.226241948293 0.600105885467
+34 0.152475072796 0.752580958263
+35 0.095385158387 0.847966116650
+36 0.054442777729 0.902408894379
+37 0.035824583076 0.938233477455
+38 0.021000617665 0.959234095120
+39 0.014471013853 0.973705108974
+40 0.010235595165 0.983940704138
+41 0.006176652254 0.990117356393
+42 0.004411894467 0.994529250860
+43 0.002647136680 0.997176387541
+44 0.001588282008 0.998764669549
+45 0.000794141004 0.999558810553
+46 0.000441189447 1.000000000000
+#Inter-arrival sink times CDF:
+#ASIT reverse CDF:
+#Stats:
+#Generated Packets:     341179
+#Dropped   Packets:          0 /Routed= 0.000000000000
+#Failed    Packets:          0 /Routed= 0.000000000000
+#Resend    Packets:          0 /Routed= 0.000000000000
+#Routed    Packets:      68260
+#Sink / Source:     11333 / 11406 = 0.993599859723
+#Position 0 is not a queue
+#Queue T1 1.0 active: 4527 / 6000 = 0.754500000000, failed: 0 / 6000 = 0.000000000000, blocked: 0 / 6000 = 0.000000000000; total: 0.754500000000
+#Queue T1 1.1 active: 4503 / 6000 = 0.750500000000, failed: 0 / 6000 = 0.000000000000, blocked: 0 / 6000 = 0.000000000000; total: 0.750500000000
+#Queue T1 1.2 active: 4564 / 6000 = 0.760666666667, failed: 0 / 6000 = 0.000000000000, blocked: 0 / 6000 = 0.000000000000; total: 0.760666666667
+#Queue T2 2.0 active: 3796 / 6000 = 0.632666666667, failed: 0 / 6000 = 0.000000000000, blocked: 0 / 6000 = 0.000000000000; total: 0.632666666667
+#Queue T2 2.1 active: 3795 / 6000 = 0.632500000000, failed: 0 / 6000 = 0.000000000000, blocked: 0 / 6000 = 0.000000000000; total: 0.632500000000
+#Queue T2 2.2 active: 3795 / 6000 = 0.632500000000, failed: 0 / 6000 = 0.000000000000, blocked: 0 / 6000 = 0.000000000000; total: 0.632500000000
+#Queue T3 3.0 active: 4755 / 6000 = 0.792500000000, failed: 0 / 6000 = 0.000000000000, blocked: 0 / 6000 = 0.000000000000; total: 0.792500000000
+#Queue T3 3.1 active: 4720 / 6000 = 0.786666666667, failed: 0 / 6000 = 0.000000000000, blocked: 0 / 6000 = 0.000000000000; total: 0.786666666667
+#Queue T3 3.2 active: 4755 / 6000 = 0.792500000000, failed: 0 / 6000 = 0.000000000000, blocked: 0 / 6000 = 0.000000000000; total: 0.792500000000
+#Queue T3 3.3 active: 4704 / 6000 = 0.784000000000, failed: 0 / 6000 = 0.000000000000, blocked: 0 / 6000 = 0.000000000000; total: 0.784000000000
+#Queue T3 3.4 active: 4727 / 6000 = 0.787833333333, failed: 0 / 6000 = 0.000000000000, blocked: 0 / 6000 = 0.000000000000; total: 0.787833333333
+#Queue T3 3.5 active: 4761 / 6000 = 0.793500000000, failed: 0 / 6000 = 0.000000000000, blocked: 0 / 6000 = 0.000000000000; total: 0.793500000000
+#Queue T4 4.0 active: 4548 / 6000 = 0.758000000000, failed: 0 / 6000 = 0.000000000000, blocked: 0 / 6000 = 0.000000000000; total: 0.758000000000
+#Queue T4 4.1 active: 4548 / 6000 = 0.758000000000, failed: 0 / 6000 = 0.000000000000, blocked: 0 / 6000 = 0.000000000000; total: 0.758000000000
+#Queue T4 4.2 active: 4517 / 6000 = 0.752833333333, failed: 0 / 6000 = 0.000000000000, blocked: 0 / 6000 = 0.000000000000; total: 0.752833333333
+#Queue T4 4.3 active: 4559 / 6000 = 0.759833333333, failed: 0 / 6000 = 0.000000000000, blocked: 0 / 6000 = 0.000000000000; total: 0.759833333333
+#Queue T4 4.4 active: 4557 / 6000 = 0.759500000000, failed: 0 / 6000 = 0.000000000000, blocked: 0 / 6000 = 0.000000000000; total: 0.759500000000
+#Queue T4 4.5 active: 4573 / 6000 = 0.762166666667, failed: 0 / 6000 = 0.000000000000, blocked: 0 / 6000 = 0.000000000000; total: 0.762166666667
+#Queue T4 4.6 active: 4536 / 6000 = 0.756000000000, failed: 0 / 6000 = 0.000000000000, blocked: 0 / 6000 = 0.000000000000; total: 0.756000000000
+#Queue T4 4.7 active: 4543 / 6000 = 0.757166666667, failed: 0 / 6000 = 0.000000000000, blocked: 0 / 6000 = 0.000000000000; total: 0.757166666667
+#Queue T5 5.0 active: 4309 / 6000 = 0.718166666667, failed: 0 / 6000 = 0.000000000000, blocked: 0 / 6000 = 0.000000000000; total: 0.718166666667
+#Queue T5 5.1 active: 4293 / 6000 = 0.715500000000, failed: 0 / 6000 = 0.000000000000, blocked: 0 / 6000 = 0.000000000000; total: 0.715500000000
+#Queue T5 5.2 active: 4287 / 6000 = 0.714500000000, failed: 0 / 6000 = 0.000000000000, blocked: 0 / 6000 = 0.000000000000; total: 0.714500000000
+#Queue T5 5.3 active: 4249 / 6000 = 0.708166666667, failed: 0 / 6000 = 0.000000000000, blocked: 0 / 6000 = 0.000000000000; total: 0.708166666667
+#Queue T6 6.0 active: 3782 / 6000 = 0.630333333333, failed: 0 / 6000 = 0.000000000000, blocked: 0 / 6000 = 0.000000000000; total: 0.630333333333
+#Queue T6 6.1 active: 3781 / 6000 = 0.630166666667, failed: 0 / 6000 = 0.000000000000, blocked: 0 / 6000 = 0.000000000000; total: 0.630166666667
+#Queue T6 6.2 active: 3781 / 6000 = 0.630166666667, failed: 0 / 6000 = 0.000000000000, blocked: 0 / 6000 = 0.000000000000; total: 0.630166666667
+#Total   active time: 19.710833333333
+#Average active time: 0.730030864198
+#Minimum active time: 0.630166666667
+#Maximum active time: 0.793500000000

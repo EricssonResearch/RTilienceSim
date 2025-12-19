@@ -1,0 +1,196 @@
+#DAG deadline: 0
+#Ts (1 outputs, 0 inputs)
+#	Outputs:T1 
+#T1 (2 outputs, 1 inputs)
+#	Outputs:T2 T3 
+#T2 (1 outputs, 1 inputs)
+#	Outputs:T4 
+#T3 (2 outputs, 1 inputs)
+#	Outputs:T4 T5 
+#T4 (1 outputs, 2 inputs)
+#	Outputs:T6 
+#T5 (1 outputs, 1 inputs)
+#	Outputs:T6 
+#T6 (0 outputs, 2 inputs)
+#	Outputs:
+#Setting seed 1
+#T6.0: PMF: 50%:0.50 99%:0.99 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T6.1: PMF: 50%:0.50 99%:0.99 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T6.2: PMF: 50%:0.50 99%:0.99 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T6.3: PMF: 50%:0.50 99%:0.99 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T6.4: PMF: 50%:0.50 99%:0.99 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T6.5: PMF: 50%:0.50 99%:0.99 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T6.6: PMF: 50%:0.50 99%:0.99 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T6.7: PMF: 50%:0.50 99%:0.99 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T6.8: PMF: 50%:0.50 99%:0.99 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T5.0: PMF: 50%:1.00 99%:1.98 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T5.1: PMF: 50%:1.00 99%:1.98 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T5.2: PMF: 50%:1.00 99%:1.98 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T5.3: PMF: 50%:1.00 99%:1.98 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T5.4: PMF: 50%:1.00 99%:1.98 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T5.5: PMF: 50%:1.00 99%:1.98 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T5.6: PMF: 50%:1.00 99%:1.98 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T5.7: PMF: 50%:1.00 99%:1.98 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T5.8: PMF: 50%:1.00 99%:1.98 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T5.9: PMF: 50%:1.00 99%:1.98 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T4.0: PMF: 50%:2.62 99%:3.95 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T4.1: PMF: 50%:2.62 99%:3.95 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T4.2: PMF: 50%:2.62 99%:3.95 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T4.3: PMF: 50%:2.62 99%:3.95 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T4.4: PMF: 50%:2.62 99%:3.95 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T4.5: PMF: 50%:2.62 99%:3.95 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T4.6: PMF: 50%:2.62 99%:3.95 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T4.7: PMF: 50%:2.62 99%:3.95 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T4.8: PMF: 50%:2.62 99%:3.95 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T4.9: PMF: 50%:2.62 99%:3.95 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T4.10: PMF: 50%:2.62 99%:3.95 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T4.11: PMF: 50%:2.62 99%:3.95 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T4.12: PMF: 50%:2.62 99%:3.95 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T4.13: PMF: 50%:2.62 99%:3.95 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T4.14: PMF: 50%:2.62 99%:3.95 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T4.15: PMF: 50%:2.62 99%:3.95 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T4.16: PMF: 50%:2.62 99%:3.95 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T4.17: PMF: 50%:2.62 99%:3.95 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T4.18: PMF: 50%:2.62 99%:3.95 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T4.19: PMF: 50%:2.62 99%:3.95 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T3.0: PMF: 50%:2.00 99%:2.98 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T3.1: PMF: 50%:2.00 99%:2.98 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T3.2: PMF: 50%:2.00 99%:2.98 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T3.3: PMF: 50%:2.00 99%:2.98 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T3.4: PMF: 50%:2.00 99%:2.98 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T3.5: PMF: 50%:2.00 99%:2.98 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T3.6: PMF: 50%:2.00 99%:2.98 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T3.7: PMF: 50%:2.00 99%:2.98 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T3.8: PMF: 50%:2.00 99%:2.98 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T3.9: PMF: 50%:2.00 99%:2.98 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T3.10: PMF: 50%:2.00 99%:2.98 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T3.11: PMF: 50%:2.00 99%:2.98 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T3.12: PMF: 50%:2.00 99%:2.98 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T3.13: PMF: 50%:2.00 99%:2.98 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T3.14: PMF: 50%:2.00 99%:2.98 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T2.0: PMF: 50%:0.50 99%:0.99 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T2.1: PMF: 50%:0.50 99%:0.99 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T2.2: PMF: 50%:0.50 99%:0.99 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T2.3: PMF: 50%:0.50 99%:0.99 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T2.4: PMF: 50%:0.50 99%:0.99 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T2.5: PMF: 50%:0.50 99%:0.99 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T2.6: PMF: 50%:0.50 99%:0.99 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T2.7: PMF: 50%:0.50 99%:0.99 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T2.8: PMF: 50%:0.50 99%:0.99 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T1.0: PMF: 50%:0.62 99%:1.95 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T1.1: PMF: 50%:0.62 99%:1.95 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T1.2: PMF: 50%:0.62 99%:1.95 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T1.3: PMF: 50%:0.62 99%:1.95 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T1.4: PMF: 50%:0.62 99%:1.95 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T1.5: PMF: 50%:0.62 99%:1.95 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T1.6: PMF: 50%:0.62 99%:1.95 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T1.7: PMF: 50%:0.62 99%:1.95 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#T1.8: PMF: 50%:0.62 99%:1.95 no failures  cached: false warmed: false miss_rate: 0 read_through: false write_through: false get_cache_delay: 0 get_backend_delay: 3 set_cache_delay: 0 set_backend_delay: 6 ttl: 0 state_fail: true
+#Source (M=1000): PMF: 50%: 503.00 90%:503.80 99%:503.98 99.9%:504.00
+#Received 11310 packets!
+#Response times CDF:
+43 0.102387267905 0.102387267905
+44 0.204597701149 0.306984969054
+45 0.179221927498 0.486206896552
+46 0.139168877100 0.625375773652
+47 0.107515473033 0.732891246684
+48 0.077541998232 0.810433244916
+49 0.047214854111 0.857648099027
+50 0.035013262599 0.892661361627
+51 0.025110521662 0.917771883289
+52 0.022811671088 0.940583554377
+53 0.019098143236 0.959681697613
+54 0.015296198055 0.974977895668
+55 0.010875331565 0.985853227233
+56 0.007515473033 0.993368700265
+57 0.003448275862 0.996816976127
+58 0.002298850575 0.999115826702
+59 0.000442086649 0.999557913351
+60 0.000265251989 0.999823165340
+61 0.000176834660 1.000000000000
+#Inter-arrival sink times CDF:
+#ASIT reverse CDF:
+#Stats:
+#Generated Packets:     102348
+#Dropped   Packets:          0 /Routed= 0.000000000000
+#Failed    Packets:          0 /Routed= 0.000000000000
+#Resend    Packets:          0 /Routed= 0.000000000000
+#Routed    Packets:      68206
+#Sink / Source:     11310 / 11408 = 0.991409537167
+#Position 0 is not a queue
+#Queue T1 1.0 active: 1491 / 6000 = 0.248500000000, failed: 0 / 6000 = 0.000000000000, blocked: 3801 / 6000 = 0.633500000000; total: 0.882000000000
+#Queue T1 1.1 active: 1533 / 6000 = 0.255500000000, failed: 0 / 6000 = 0.000000000000, blocked: 3798 / 6000 = 0.633000000000; total: 0.888500000000
+#Queue T1 1.2 active: 1542 / 6000 = 0.257000000000, failed: 0 / 6000 = 0.000000000000, blocked: 3798 / 6000 = 0.633000000000; total: 0.890000000000
+#Queue T1 1.3 active: 1506 / 6000 = 0.251000000000, failed: 0 / 6000 = 0.000000000000, blocked: 3798 / 6000 = 0.633000000000; total: 0.884000000000
+#Queue T1 1.4 active: 1502 / 6000 = 0.250333333333, failed: 0 / 6000 = 0.000000000000, blocked: 3798 / 6000 = 0.633000000000; total: 0.883333333333
+#Queue T1 1.5 active: 1514 / 6000 = 0.252333333333, failed: 0 / 6000 = 0.000000000000, blocked: 3798 / 6000 = 0.633000000000; total: 0.885333333333
+#Queue T1 1.6 active: 1531 / 6000 = 0.255166666667, failed: 0 / 6000 = 0.000000000000, blocked: 3795 / 6000 = 0.632500000000; total: 0.887666666667
+#Queue T1 1.7 active: 1526 / 6000 = 0.254333333333, failed: 0 / 6000 = 0.000000000000, blocked: 3798 / 6000 = 0.633000000000; total: 0.887333333333
+#Queue T1 1.8 active: 1530 / 6000 = 0.255000000000, failed: 0 / 6000 = 0.000000000000, blocked: 3795 / 6000 = 0.632500000000; total: 0.887500000000
+#Queue T2 2.0 active: 1264 / 6000 = 0.210666666667, failed: 0 / 6000 = 0.000000000000, blocked: 3792 / 6000 = 0.632000000000; total: 0.842666666667
+#Queue T2 2.1 active: 1264 / 6000 = 0.210666666667, failed: 0 / 6000 = 0.000000000000, blocked: 3792 / 6000 = 0.632000000000; total: 0.842666666667
+#Queue T2 2.2 active: 1264 / 6000 = 0.210666666667, failed: 0 / 6000 = 0.000000000000, blocked: 3792 / 6000 = 0.632000000000; total: 0.842666666667
+#Queue T2 2.3 active: 1264 / 6000 = 0.210666666667, failed: 0 / 6000 = 0.000000000000, blocked: 3792 / 6000 = 0.632000000000; total: 0.842666666667
+#Queue T2 2.4 active: 1263 / 6000 = 0.210500000000, failed: 0 / 6000 = 0.000000000000, blocked: 3792 / 6000 = 0.632000000000; total: 0.842500000000
+#Queue T2 2.5 active: 1263 / 6000 = 0.210500000000, failed: 0 / 6000 = 0.000000000000, blocked: 3792 / 6000 = 0.632000000000; total: 0.842500000000
+#Queue T2 2.6 active: 1263 / 6000 = 0.210500000000, failed: 0 / 6000 = 0.000000000000, blocked: 3789 / 6000 = 0.631500000000; total: 0.842000000000
+#Queue T2 2.7 active: 1263 / 6000 = 0.210500000000, failed: 0 / 6000 = 0.000000000000, blocked: 3789 / 6000 = 0.631500000000; total: 0.842000000000
+#Queue T2 2.8 active: 1263 / 6000 = 0.210500000000, failed: 0 / 6000 = 0.000000000000, blocked: 3789 / 6000 = 0.631500000000; total: 0.842000000000
+#Queue T3 3.0 active: 1893 / 6000 = 0.315500000000, failed: 0 / 6000 = 0.000000000000, blocked: 2277 / 6000 = 0.379500000000; total: 0.695000000000
+#Queue T3 3.1 active: 1899 / 6000 = 0.316500000000, failed: 0 / 6000 = 0.000000000000, blocked: 2277 / 6000 = 0.379500000000; total: 0.696000000000
+#Queue T3 3.2 active: 1902 / 6000 = 0.317000000000, failed: 0 / 6000 = 0.000000000000, blocked: 2277 / 6000 = 0.379500000000; total: 0.696500000000
+#Queue T3 3.3 active: 1882 / 6000 = 0.313666666667, failed: 0 / 6000 = 0.000000000000, blocked: 2274 / 6000 = 0.379000000000; total: 0.692666666667
+#Queue T3 3.4 active: 1911 / 6000 = 0.318500000000, failed: 0 / 6000 = 0.000000000000, blocked: 2274 / 6000 = 0.379000000000; total: 0.697500000000
+#Queue T3 3.5 active: 1881 / 6000 = 0.313500000000, failed: 0 / 6000 = 0.000000000000, blocked: 2274 / 6000 = 0.379000000000; total: 0.692500000000
+#Queue T3 3.6 active: 1901 / 6000 = 0.316833333333, failed: 0 / 6000 = 0.000000000000, blocked: 2274 / 6000 = 0.379000000000; total: 0.695833333333
+#Queue T3 3.7 active: 1893 / 6000 = 0.315500000000, failed: 0 / 6000 = 0.000000000000, blocked: 2274 / 6000 = 0.379000000000; total: 0.694500000000
+#Queue T3 3.8 active: 1920 / 6000 = 0.320000000000, failed: 0 / 6000 = 0.000000000000, blocked: 2274 / 6000 = 0.379000000000; total: 0.699000000000
+#Queue T3 3.9 active: 1879 / 6000 = 0.313166666667, failed: 0 / 6000 = 0.000000000000, blocked: 2274 / 6000 = 0.379000000000; total: 0.692166666667
+#Queue T3 3.10 active: 1890 / 6000 = 0.315000000000, failed: 0 / 6000 = 0.000000000000, blocked: 2274 / 6000 = 0.379000000000; total: 0.694000000000
+#Queue T3 3.11 active: 1898 / 6000 = 0.316333333333, failed: 0 / 6000 = 0.000000000000, blocked: 2274 / 6000 = 0.379000000000; total: 0.695333333333
+#Queue T3 3.12 active: 1886 / 6000 = 0.314333333333, failed: 0 / 6000 = 0.000000000000, blocked: 2274 / 6000 = 0.379000000000; total: 0.693333333333
+#Queue T3 3.13 active: 1878 / 6000 = 0.313000000000, failed: 0 / 6000 = 0.000000000000, blocked: 2274 / 6000 = 0.379000000000; total: 0.692000000000
+#Queue T3 3.14 active: 1870 / 6000 = 0.311666666667, failed: 0 / 6000 = 0.000000000000, blocked: 2274 / 6000 = 0.379000000000; total: 0.690666666667
+#Queue T4 4.0 active: 1824 / 6000 = 0.304000000000, failed: 0 / 6000 = 0.000000000000, blocked: 1704 / 6000 = 0.284000000000; total: 0.588000000000
+#Queue T4 4.1 active: 1817 / 6000 = 0.302833333333, failed: 0 / 6000 = 0.000000000000, blocked: 1704 / 6000 = 0.284000000000; total: 0.586833333333
+#Queue T4 4.2 active: 1826 / 6000 = 0.304333333333, failed: 0 / 6000 = 0.000000000000, blocked: 1704 / 6000 = 0.284000000000; total: 0.588333333333
+#Queue T4 4.3 active: 1819 / 6000 = 0.303166666667, failed: 0 / 6000 = 0.000000000000, blocked: 1704 / 6000 = 0.284000000000; total: 0.587166666667
+#Queue T4 4.4 active: 1799 / 6000 = 0.299833333333, failed: 0 / 6000 = 0.000000000000, blocked: 1704 / 6000 = 0.284000000000; total: 0.583833333333
+#Queue T4 4.5 active: 1825 / 6000 = 0.304166666667, failed: 0 / 6000 = 0.000000000000, blocked: 1704 / 6000 = 0.284000000000; total: 0.588166666667
+#Queue T4 4.6 active: 1808 / 6000 = 0.301333333333, failed: 0 / 6000 = 0.000000000000, blocked: 1701 / 6000 = 0.283500000000; total: 0.584833333333
+#Queue T4 4.7 active: 1822 / 6000 = 0.303666666667, failed: 0 / 6000 = 0.000000000000, blocked: 1701 / 6000 = 0.283500000000; total: 0.587166666667
+#Queue T4 4.8 active: 1803 / 6000 = 0.300500000000, failed: 0 / 6000 = 0.000000000000, blocked: 1701 / 6000 = 0.283500000000; total: 0.584000000000
+#Queue T4 4.9 active: 1803 / 6000 = 0.300500000000, failed: 0 / 6000 = 0.000000000000, blocked: 1701 / 6000 = 0.283500000000; total: 0.584000000000
+#Queue T4 4.10 active: 1819 / 6000 = 0.303166666667, failed: 0 / 6000 = 0.000000000000, blocked: 1701 / 6000 = 0.283500000000; total: 0.586666666667
+#Queue T4 4.11 active: 1806 / 6000 = 0.301000000000, failed: 0 / 6000 = 0.000000000000, blocked: 1701 / 6000 = 0.283500000000; total: 0.584500000000
+#Queue T4 4.12 active: 1806 / 6000 = 0.301000000000, failed: 0 / 6000 = 0.000000000000, blocked: 1701 / 6000 = 0.283500000000; total: 0.584500000000
+#Queue T4 4.13 active: 1816 / 6000 = 0.302666666667, failed: 0 / 6000 = 0.000000000000, blocked: 1701 / 6000 = 0.283500000000; total: 0.586166666667
+#Queue T4 4.14 active: 1810 / 6000 = 0.301666666667, failed: 0 / 6000 = 0.000000000000, blocked: 1701 / 6000 = 0.283500000000; total: 0.585166666667
+#Queue T4 4.15 active: 1814 / 6000 = 0.302333333333, failed: 0 / 6000 = 0.000000000000, blocked: 1701 / 6000 = 0.283500000000; total: 0.585833333333
+#Queue T4 4.16 active: 1811 / 6000 = 0.301833333333, failed: 0 / 6000 = 0.000000000000, blocked: 1701 / 6000 = 0.283500000000; total: 0.585333333333
+#Queue T4 4.17 active: 1819 / 6000 = 0.303166666667, failed: 0 / 6000 = 0.000000000000, blocked: 1701 / 6000 = 0.283500000000; total: 0.586666666667
+#Queue T4 4.18 active: 1814 / 6000 = 0.302333333333, failed: 0 / 6000 = 0.000000000000, blocked: 1701 / 6000 = 0.283500000000; total: 0.585833333333
+#Queue T4 4.19 active: 1825 / 6000 = 0.304166666667, failed: 0 / 6000 = 0.000000000000, blocked: 1701 / 6000 = 0.283500000000; total: 0.587666666667
+#Queue T5 5.0 active: 1692 / 6000 = 0.282000000000, failed: 0 / 6000 = 0.000000000000, blocked: 3405 / 6000 = 0.567500000000; total: 0.849500000000
+#Queue T5 5.1 active: 1702 / 6000 = 0.283666666667, failed: 0 / 6000 = 0.000000000000, blocked: 3405 / 6000 = 0.567500000000; total: 0.851166666667
+#Queue T5 5.2 active: 1688 / 6000 = 0.281333333333, failed: 0 / 6000 = 0.000000000000, blocked: 3405 / 6000 = 0.567500000000; total: 0.848833333333
+#Queue T5 5.3 active: 1707 / 6000 = 0.284500000000, failed: 0 / 6000 = 0.000000000000, blocked: 3405 / 6000 = 0.567500000000; total: 0.852000000000
+#Queue T5 5.4 active: 1675 / 6000 = 0.279166666667, failed: 0 / 6000 = 0.000000000000, blocked: 3405 / 6000 = 0.567500000000; total: 0.846666666667
+#Queue T5 5.5 active: 1715 / 6000 = 0.285833333333, failed: 0 / 6000 = 0.000000000000, blocked: 3405 / 6000 = 0.567500000000; total: 0.853333333333
+#Queue T5 5.6 active: 1718 / 6000 = 0.286333333333, failed: 0 / 6000 = 0.000000000000, blocked: 3402 / 6000 = 0.567000000000; total: 0.853333333333
+#Queue T5 5.7 active: 1696 / 6000 = 0.282666666667, failed: 0 / 6000 = 0.000000000000, blocked: 3402 / 6000 = 0.567000000000; total: 0.849666666667
+#Queue T5 5.8 active: 1690 / 6000 = 0.281666666667, failed: 0 / 6000 = 0.000000000000, blocked: 3402 / 6000 = 0.567000000000; total: 0.848666666667
+#Queue T5 5.9 active: 1702 / 6000 = 0.283666666667, failed: 0 / 6000 = 0.000000000000, blocked: 3402 / 6000 = 0.567000000000; total: 0.850666666667
+#Queue T6 6.0 active: 1259 / 6000 = 0.209833333333, failed: 0 / 6000 = 0.000000000000, blocked: 3777 / 6000 = 0.629500000000; total: 0.839333333333
+#Queue T6 6.1 active: 1259 / 6000 = 0.209833333333, failed: 0 / 6000 = 0.000000000000, blocked: 3777 / 6000 = 0.629500000000; total: 0.839333333333
+#Queue T6 6.2 active: 1258 / 6000 = 0.209666666667, failed: 0 / 6000 = 0.000000000000, blocked: 3777 / 6000 = 0.629500000000; total: 0.839166666667
+#Queue T6 6.3 active: 1258 / 6000 = 0.209666666667, failed: 0 / 6000 = 0.000000000000, blocked: 3777 / 6000 = 0.629500000000; total: 0.839166666667
+#Queue T6 6.4 active: 1258 / 6000 = 0.209666666667, failed: 0 / 6000 = 0.000000000000, blocked: 3774 / 6000 = 0.629000000000; total: 0.838666666667
+#Queue T6 6.5 active: 1258 / 6000 = 0.209666666667, failed: 0 / 6000 = 0.000000000000, blocked: 3774 / 6000 = 0.629000000000; total: 0.838666666667
+#Queue T6 6.6 active: 1258 / 6000 = 0.209666666667, failed: 0 / 6000 = 0.000000000000, blocked: 3774 / 6000 = 0.629000000000; total: 0.838666666667
+#Queue T6 6.7 active: 1258 / 6000 = 0.209666666667, failed: 0 / 6000 = 0.000000000000, blocked: 3774 / 6000 = 0.629000000000; total: 0.838666666667
+#Queue T6 6.8 active: 1258 / 6000 = 0.209666666667, failed: 0 / 6000 = 0.000000000000, blocked: 3774 / 6000 = 0.629000000000; total: 0.838666666667
+#Total   active time: 19.670666666667
+#Average active time: 0.273203703704
+#Minimum active time: 0.209666666667
+#Maximum active time: 0.320000000000

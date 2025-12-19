@@ -1,0 +1,68 @@
+#DAG deadline: 0
+#Ts (1 outputs, 0 inputs)
+#	Outputs:T1 
+#T1 (2 outputs, 1 inputs)
+#	Outputs:T2 T3 
+#T2 (1 outputs, 1 inputs)
+#	Outputs:T4 
+#T3 (2 outputs, 1 inputs)
+#	Outputs:T4 T5 
+#T4 (1 outputs, 2 inputs)
+#	Outputs:T6 
+#T5 (1 outputs, 1 inputs)
+#	Outputs:T6 
+#T6 (0 outputs, 2 inputs)
+#	Outputs:
+#Setting seed 1
+#T6.0: PMF: 50%:0.50 99%:0.99 no failures  stateless
+#T6.1: PMF: 50%:0.50 99%:0.99 no failures  stateless
+#T5.0: PMF: 50%:1.00 99%:1.98 no failures  stateless
+#T5.1: PMF: 50%:1.00 99%:1.98 no failures  stateless
+#T4.0: PMF: 50%:2.62 99%:3.95 no failures  stateless
+#T4.1: PMF: 50%:2.62 99%:3.95 no failures  stateless
+#T4.2: PMF: 50%:2.62 99%:3.95 no failures  stateless
+#T3.0: PMF: 50%:2.00 99%:2.98 no failures  stateless
+#T3.1: PMF: 50%:2.00 99%:2.98 no failures  stateless
+#T3.2: PMF: 50%:2.00 99%:2.98 no failures  stateless
+#T2.0: PMF: 50%:0.50 99%:0.99 no failures  stateless
+#T2.1: PMF: 50%:0.50 99%:0.99 no failures  stateless
+#T1.0: PMF: 50%:0.62 99%:1.95 no failures  get_delay: 1 set_delay: 3  state_fail: false
+#T1.1: PMF: 50%:0.62 99%:1.95 no failures  get_delay: 1 set_delay: 3  state_fail: false
+#Source (M=4): PMF: 50%: 11.00 90%:11.80 99%:11.98 99.9%:12.00
+#Received 208682 packets!
+#Response times CDF:
+10 0.288908482763 0.288908482763
+11 0.459742574827 0.748651057590
+12 0.205729291458 0.954380349048
+13 0.040458688339 0.994839037387
+14 0.004595508956 0.999434546343
+15 0.000536701776 0.999971248119
+16 0.000028751881 1.000000000000
+#Inter-arrival sink times CDF:
+#ASIT reverse CDF:
+#Stats:
+#Generated Packets:    2295517
+#Dropped   Packets:          0 /Routed= 0.000000000000
+#Failed    Packets:          0 /Routed= 0.000000000000
+#Resend    Packets:     210201 /Routed= 0.143746837174
+#Routed    Packets:    1462300
+#Sink / Source:     208682 / 208685 = 0.999985624266
+#Position 0 is not a queue
+#Queue T1 1.0 active: 249957 / 600000 = 0.416595000000, failed: 0 / 600000 = 0.000000000000, blocked: 0 / 600000 = 0.000000000000; total: 0.416595000000
+#Queue T1 1.1 active: 250283 / 600000 = 0.417138333333, failed: 0 / 600000 = 0.000000000000, blocked: 0 / 600000 = 0.000000000000; total: 0.417138333333
+#Queue T2 2.0 active: 104342 / 600000 = 0.173903333333, failed: 0 / 600000 = 0.000000000000, blocked: 0 / 600000 = 0.000000000000; total: 0.173903333333
+#Queue T2 2.1 active: 104341 / 600000 = 0.173901666667, failed: 0 / 600000 = 0.000000000000, blocked: 0 / 600000 = 0.000000000000; total: 0.173901666667
+#Queue T3 3.0 active: 174464 / 600000 = 0.290773333333, failed: 0 / 600000 = 0.000000000000, blocked: 0 / 600000 = 0.000000000000; total: 0.290773333333
+#Queue T3 3.1 active: 174559 / 600000 = 0.290931666667, failed: 0 / 600000 = 0.000000000000, blocked: 0 / 600000 = 0.000000000000; total: 0.290931666667
+#Queue T3 3.2 active: 174538 / 600000 = 0.290896666667, failed: 0 / 600000 = 0.000000000000, blocked: 0 / 600000 = 0.000000000000; total: 0.290896666667
+#Queue T4 4.0 active: 223326 / 600000 = 0.372210000000, failed: 0 / 600000 = 0.000000000000, blocked: 0 / 600000 = 0.000000000000; total: 0.372210000000
+#Queue T4 4.1 active: 223204 / 600000 = 0.372006666667, failed: 0 / 600000 = 0.000000000000, blocked: 0 / 600000 = 0.000000000000; total: 0.372006666667
+#Queue T4 4.2 active: 223272 / 600000 = 0.372120000000, failed: 0 / 600000 = 0.000000000000, blocked: 0 / 600000 = 0.000000000000; total: 0.372120000000
+#Queue T5 5.0 active: 156706 / 600000 = 0.261176666667, failed: 0 / 600000 = 0.000000000000, blocked: 0 / 600000 = 0.000000000000; total: 0.261176666667
+#Queue T5 5.1 active: 156633 / 600000 = 0.261055000000, failed: 0 / 600000 = 0.000000000000, blocked: 0 / 600000 = 0.000000000000; total: 0.261055000000
+#Queue T6 6.0 active: 104341 / 600000 = 0.173901666667, failed: 0 / 600000 = 0.000000000000, blocked: 0 / 600000 = 0.000000000000; total: 0.173901666667
+#Queue T6 6.1 active: 104341 / 600000 = 0.173901666667, failed: 0 / 600000 = 0.000000000000, blocked: 0 / 600000 = 0.000000000000; total: 0.173901666667
+#Total   active time: 4.040511666667
+#Average active time: 0.288607976190
+#Minimum active time: 0.173901666667
+#Maximum active time: 0.417138333333

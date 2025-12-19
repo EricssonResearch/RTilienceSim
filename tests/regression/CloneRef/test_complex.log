@@ -1,0 +1,74 @@
+#DAG deadline: 0
+#Ts (1 outputs, 0 inputs)
+#	Outputs:T1 
+#T1 (2 outputs, 1 inputs)
+#	Outputs:T2 T3 
+#T2 (1 outputs, 1 inputs)
+#	Outputs:T4 
+#T3 (2 outputs, 1 inputs)
+#	Outputs:T4 T5 
+#T4 (1 outputs, 2 inputs)
+#	Outputs:T6 
+#T5 (1 outputs, 1 inputs)
+#	Outputs:T6 
+#T6 (0 outputs, 2 inputs)
+#	Outputs:
+#Setting seed 1
+#T6: PMF: 50%:0.50 99%:0.99 no failures  stateless
+#T5: PMF: 50%:1.00 99%:1.98 no failures  stateless
+#T4: PMF: 50%:2.62 99%:3.95 no failures  stateless
+#T3: PMF: 50%:2.00 99%:2.98 no failures  stateless
+#T2: PMF: 50%:0.50 99%:0.99 no failures  stateless
+#T1: PMF: 50%:0.62 99%:1.95 no failures  stateless
+#Source (M=1): PMF: 50%: 11.00 90%:11.80 99%:11.98 99.9%:12.00
+Ran for 1000 packets; now cloning...  Cloned!!!
+#Received 999 packets!
+#Response times CDF:
+7 0.319319319319 0.319319319319
+8 0.478478478478 0.797797797798
+9 0.185185185185 0.982982982983
+10 0.017017017017 1.000000000000
+#Inter-arrival sink times CDF:
+#ASIT reverse CDF:
+#Received 999 packets!
+#Response times CDF:
+7 0.319319319319 0.319319319319
+8 0.478478478478 0.797797797798
+9 0.185185185185 0.982982982983
+10 0.017017017017 1.000000000000
+#Inter-arrival sink times CDF:
+#ASIT reverse CDF:
+#Received 5217 packets!
+#Response times CDF:
+7 0.330074755607 0.330074755607
+8 0.477285796435 0.807360552041
+9 0.175771516197 0.983132068238
+10 0.016867931762 1.000000000000
+#Inter-arrival sink times CDF:
+#ASIT reverse CDF:
+#Received 5217 packets!
+#Response times CDF:
+7 0.330074755607 0.330074755607
+8 0.477285796435 0.807360552041
+9 0.175771516197 0.983132068238
+10 0.016867931762 1.000000000000
+#Inter-arrival sink times CDF:
+#ASIT reverse CDF:
+#Stats:
+#Generated Packets:      15651
+#Dropped   Packets:          0
+#Failed    Packets:          0
+#Resend    Packets:          0
+#Routed    Packets:          0
+#Sink / Source:     5217 / 5217 = 1.000000000000
+#Position 0 is not a queue
+#Queue T1 1.0 active: 6234 / 60000 = 0.103900000000, failed: 0 / 60000 = 0.000000000000, blocked: 0 / 60000 = 0.000000000000; total: 0.103900000000
+#Queue T2 2.0 active: 5217 / 60000 = 0.086950000000, failed: 0 / 60000 = 0.000000000000, blocked: 0 / 60000 = 0.000000000000; total: 0.086950000000
+#Queue T3 3.0 active: 13006 / 60000 = 0.216766666667, failed: 0 / 60000 = 0.000000000000, blocked: 0 / 60000 = 0.000000000000; total: 0.216766666667
+#Queue T4 4.0 active: 16650 / 60000 = 0.277500000000, failed: 0 / 60000 = 0.000000000000, blocked: 0 / 60000 = 0.000000000000; total: 0.277500000000
+#Queue T5 5.0 active: 7857 / 60000 = 0.130950000000, failed: 0 / 60000 = 0.000000000000, blocked: 0 / 60000 = 0.000000000000; total: 0.130950000000
+#Queue T6 6.0 active: 5217 / 60000 = 0.086950000000, failed: 0 / 60000 = 0.000000000000, blocked: 0 / 60000 = 0.000000000000; total: 0.086950000000
+#Total   active time: 0.903016666667
+#Average active time: 0.150502777778
+#Minimum active time: 0.086950000000
+#Maximum active time: 0.277500000000

@@ -1,0 +1,127 @@
+/* Copyright (c) 2024-2025 Ericsson AB				*/
+/* Licensed under the MIT License. See LICENSE.txt for details.	*/
+
+#include <vector>
+#include <unistd.h>
+#include <map>
+#include <iostream>
+
+#include "simobject.hh"
+#include "queuableentity.hh"
+#include "priorityqueue.hh"
+#include "clonableobject.hh"
+#include "event.hh"
+#include "eventlist.hh"
+#include "randomvar.hh"
+#include "sporadicevent.hh"
+#include "packet.hh"
+#include "queue.hh"
+#include "statobject.hh"
+#include "log.hh"
+#include "distribution.hh"
+#include "valobject.hh"
+#include "vallog.hh"
+#include "valdistribution.hh"
+#include "sink.hh"
+#include "source.hh"
+#include "packetqueue.hh"
+#include "split.hh"
+#include "join.hh"
+#include "replicatedqueue.hh"
+#include "balancedqueues.hh"
+#include "statefulqueue.hh"
+#include "synchronizedstate.hh"
+
+#include "verbose.hh"
+#include "common.hh"
+#include "sinksplitting.hh"
+#include "statesplitting.hh"
+#include "method_restart.hh"
+
+void splitting_RESTART(StateSplitting *state)
+{
+  unsigned int start_lvl = 0;
+
+  fflush(stdout);
+
+  const std::vector<unsigned int> splits = config->splitting_config->splits;
+
+  while (state->elp->getSize() > 0) {
+
+    if (verbose_enabled(VerboseModules::splitting)) std::cout << "Starting trajectory with ID " << state->sink->my_id << std::endl;
+
+    auto stop_condition = [&state]() {
+      // Calculate importance function
+      unsigned int IF_value;
+      IF_ValueReturnType IF_value_tuple;
+
+      IF_value = 0;
+      for (unsigned int i = 0; i < state->q.size(); i++) {
+        if (state->q[i]) {
+          IF_value_tuple = state->q[i]->IF_value(config->splitting_config->if_value_type);
+          IF_value += std::get<0>(IF_value_tuple);
+        }
+      }
+
+      if (verbose_enabled(VerboseModules::splitting)) std::cout << "\tIF value: " << IF_value << std::endl;
+
+      state->sink->add_if_value(IF_value);
+
+      // Decide if a new level has been reached
+      if (state->current_lvl == 0) {
+        if (IF_value >= config->splitting_config->levels[0]) {
+          state->current_lvl += 1;
+          return false;
+        }
+        } else if (state->current_lvl >= config->splitting_config->levels.size()) {
+          if (IF_value < config->splitting_config->levels.back()) {
+            state->current_lvl -= 1;
+            return false;
+          }
+        } else {
+          if (IF_value >= config->splitting_config->levels[state->current_lvl]) {
+            state->current_lvl += 1;
+            return false;
+          } else if (IF_value < config->splitting_config->levels[state->current_lvl-1]) {
+            state->current_lvl -= 1;
+            return false;
+          }
+        }
+      return true;
+    };
+
+    start_lvl = state->current_lvl;
+    state->sink->set_current_lvl(state->current_lvl);
+
+    state->elp->set_last_time(config->t_max);
+    state->elp->run_conditionally(stop_condition);
+
+    if (verbose_enabled(VerboseModules::splitting)) std::cout << "Trajectory " << state->sink->my_id << " stopped, started at " << start_lvl << ", currently at " << state->current_lvl << ", terminates below " << state->termination_lvl << std::endl;
+
+    // current lvl larger than start lvl, split
+    if (state->current_lvl > start_lvl) {
+      for (unsigned int i = 0; i < splits[state->current_lvl-1]-1; i++) {
+        StateSplitting *new_state = state_clone(state);
+
+        if (verbose_enabled(VerboseModules::splitting)) std::cout << "Trajectory " << new_state->sink->my_id << " created from " << state->sink->my_id << std::endl;
+
+        if (new_state) {
+          // Reset counters and captures
+          new_state->sink->reset_count();
+          new_state->termination_lvl = new_state->current_lvl;
+          splitting_RESTART(new_state);
+	}
+      }
+
+    // current lvl smaller termination lvl, terminate
+    } else if (state->current_lvl < state->termination_lvl) {
+      if (verbose_enabled(VerboseModules::splitting)) std::cout << "Trajectory " << state->sink->my_id << " terminated" << std::endl;
+
+      break;
+    }
+  }
+
+  state->sink->write_results();
+
+  return;
+}

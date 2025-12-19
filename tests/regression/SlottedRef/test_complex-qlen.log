@@ -1,0 +1,62 @@
+#DAG deadline: 0
+#Ts (1 outputs, 0 inputs)
+#	Outputs:T1 
+#T1 (2 outputs, 1 inputs)
+#	Outputs:T2 T3 
+#T2 (1 outputs, 1 inputs)
+#	Outputs:T4 
+#T3 (2 outputs, 1 inputs)
+#	Outputs:T4 T5 
+#T4 (1 outputs, 2 inputs)
+#	Outputs:T6 
+#T5 (1 outputs, 1 inputs)
+#	Outputs:T6 
+#T6 (0 outputs, 2 inputs)
+#	Outputs:
+#Setting seed 1
+#T6: PMF: 50%:0.50 99%:0.99 no failures  stateless
+#T5: PMF: 50%:1.00 99%:1.98 no failures  stateless
+#T4: PMF: 50%:2.62 99%:3.95 no failures  stateless
+#T3: PMF: 50%:2.00 99%:2.98 no failures  stateless
+#T2: PMF: 50%:0.50 99%:0.99 no failures  stateless
+#T1: PMF: 50%:0.62 99%:1.95 no failures  stateless
+#Source (M=1): PMF: 50%: 3.17 90%:3.83 99%:3.98 99.9%:4.00
+#Received 18200 packets!
+#Response times CDF:
+7 0.028571428571 0.028571428571
+8 0.135934065934 0.164505494505
+9 0.180054945055 0.344560439560
+10 0.175604395604 0.520164835165
+11 0.164010989011 0.684175824176
+12 0.133736263736 0.817912087912
+13 0.089945054945 0.907857142857
+14 0.051263736264 0.959120879121
+15 0.025109890110 0.984230769231
+16 0.010879120879 0.995109890110
+17 0.003681318681 0.998791208791
+18 0.001098901099 0.999890109890
+19 0.000109890110 1.000000000000
+#Inter-arrival sink times CDF:
+# 3 0.793867120954 0.793867120954
+# 4 0.206132879046 1.000000000000
+#ASIT reverse CDF:
+#% 4 0.008066666667 0.991933333333
+#% 3 0.023300000000 0.968633333333
+#Stats:
+#Generated Packets:      56354
+#Dropped   Packets:        589
+#Failed    Packets:          0
+#Resend    Packets:          0
+#Routed    Packets:          0
+#Sink / Source:     18200 / 18793 = 0.968445697866
+#Position 0 is not a queue
+#Queue T1 1.0 active: 22549 / 60000 = 0.375816666667, failed: 0 / 60000 = 0.000000000000, blocked: 0 / 60000 = 0.000000000000; total: 0.375816666667
+#Queue T2 2.0 active: 18792 / 60000 = 0.313200000000, failed: 0 / 60000 = 0.000000000000, blocked: 0 / 60000 = 0.000000000000; total: 0.313200000000
+#Queue T3 3.0 active: 46946 / 60000 = 0.782433333333, failed: 0 / 60000 = 0.000000000000, blocked: 0 / 60000 = 0.000000000000; total: 0.782433333333
+#Queue T4 4.0 active: 58256 / 60000 = 0.970933333333, failed: 0 / 60000 = 0.000000000000, blocked: 0 / 60000 = 0.000000000000; total: 0.970933333333
+#Queue T5 5.0 active: 28212 / 60000 = 0.470200000000, failed: 0 / 60000 = 0.000000000000, blocked: 0 / 60000 = 0.000000000000; total: 0.470200000000
+#Queue T6 6.0 active: 18200 / 60000 = 0.303333333333, failed: 0 / 60000 = 0.000000000000, blocked: 0 / 60000 = 0.000000000000; total: 0.303333333333
+#Total   active time: 3.215916666667
+#Average active time: 0.535986111111
+#Minimum active time: 0.303333333333
+#Maximum active time: 0.970933333333
