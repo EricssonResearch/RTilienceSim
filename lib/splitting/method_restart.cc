@@ -47,19 +47,28 @@ void splitting_RESTART(StateSplitting *state)
   const std::vector<unsigned int> splits = config->splitting_config->splits;
 
   while (state->elp->getSize() > 0) {
+    
+    if (config->splitting_config->max_samples > 0 && state->sink->get_stats()->total_samples >= config->splitting_config->max_samples) {
+      break;
+    }
 
     if (verbose_enabled(VerboseModules::splitting)) std::cout << "Starting trajectory with ID " << state->sink->my_id << std::endl;
 
     auto stop_condition = [&state]() {
+      
+      if (config->splitting_config->max_samples > 0 && state->sink->get_stats()->total_samples >= config->splitting_config->max_samples) {
+        return false;
+      }
+
       // Calculate importance function
       unsigned int IF_value;
-      IF_ValueReturnType IF_value_tuple;
+      IF_ValueStruct IF_value_struct;
 
       IF_value = 0;
       for (unsigned int i = 0; i < state->q.size(); i++) {
         if (state->q[i]) {
-          IF_value_tuple = state->q[i]->IF_value(config->splitting_config->if_value_type);
-          IF_value += std::get<0>(IF_value_tuple);
+          IF_value_struct = state->q[i]->IF_value(config->splitting_config->if_value_agg_method);
+          IF_value += IF_value_struct.queue_size;
         }
       }
 
@@ -101,6 +110,9 @@ void splitting_RESTART(StateSplitting *state)
     // current lvl larger than start lvl, split
     if (state->current_lvl > start_lvl) {
       for (unsigned int i = 0; i < splits[state->current_lvl-1]-1; i++) {
+        if (config->splitting_config->max_splits > 0 && state->sink->get_stats()->nbr_of_splits > config->splitting_config->max_splits) {
+          return;
+        }
         StateSplitting *new_state = state_clone(state);
 
         if (verbose_enabled(VerboseModules::splitting)) std::cout << "Trajectory " << new_state->sink->my_id << " created from " << state->sink->my_id << std::endl;

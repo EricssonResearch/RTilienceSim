@@ -126,7 +126,7 @@ class StatefulQueue: public Queue {
     }
     void commit(sim_time time, Packet *p);
     virtual unsigned int queue_size();
-    virtual IF_ValueReturnType IF_value(IF_ValueType type=IF_ValueType::sum);
+    virtual IF_ValueStruct IF_value(IF_ValueAggregationMethod type=IF_ValueAggregationMethod::sum);
     virtual bool is_working() {return queue->is_working();}
 
     virtual ClonableObject *clone(ObjectCache *cache);

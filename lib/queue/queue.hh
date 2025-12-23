@@ -4,12 +4,25 @@
 #include <string>
 #include <cassert>
 
-enum IF_ValueType {
+enum IF_ValueAggregationMethod {
   sum, min_mean
 };
 
-// The return type of IF_value on queues, first value is related to queue size and second to number of faults
-typedef std::tuple<unsigned int, unsigned int> IF_ValueReturnType;
+// The return type of IF_value on queues
+struct IF_ValueStruct {
+    unsigned int queue_size;
+    unsigned int fault_count;
+    unsigned int max_potential;
+    
+    IF_ValueStruct(
+        unsigned int qs = 0,
+        unsigned int fc = 0,
+        unsigned int mp = 0
+      ) :
+        queue_size(qs),
+        fault_count(fc),
+        max_potential(mp) {}
+}; 
 
 class Queue;
 
@@ -27,6 +40,7 @@ class Executor: public ClonableObject {
     // fail_status is called by failing queue -> executor -> state when the failure status change
     // i.e. the actual implementation of this function should call the state's fail_status if it has one
     virtual void fail_status(sim_time /*time*/, int /*status*/, Packet * /*p*/) {};
+    virtual ~Executor() {};
 };
 
 class DedicatedCore: public Executor {
@@ -52,6 +66,7 @@ class Node_out {
 };
 
 class Queue: public SimObject, public Node_in, public Node_out {
+  bool preempted;
   friend DedicatedCore;
     DedicatedCore dedicated_core;
   protected:
@@ -76,7 +91,7 @@ class Queue: public SimObject, public Node_in, public Node_out {
   public:
     Executor *executor;
     double exec_rate;
-    Queue(RandomVar *c, EventList *l, Node_in *next, unsigned int max = 0, unsigned int resend_max = 0): Node_out(next), exec(c), max_size(max), resend_max_size(resend_max),
+    Queue(RandomVar *c, EventList *l, Node_in *next, unsigned int max = 0, unsigned int resend_max = 0): Node_out(next), preempted(false), exec(c), max_size(max), resend_max_size(resend_max),
                                                                                                          remaining_et(0), active_time(0), blocking_time(0), fail_time(0), start_time(0), block_time(0),
                                                                                                          end(nullptr), served(nullptr), eventlist(l), size(0), resend_size(0), critical_path(0),
                                                                                                          executor(&dedicated_core), exec_rate(1.0) {
@@ -110,9 +125,11 @@ class Queue: public SimObject, public Node_in, public Node_out {
       next_node = next;
     }
     void discard(sim_time t);
-    void setExecutor(Executor *e) {
-      executor = e;
-      executor->setQueue(this);
+    void setExecutor(Executor *e, unsigned int k = 0) {
+      if (k == 0) {
+        executor = e;
+        executor->setQueue(this);
+      }
     }
     virtual sim_time getActive(unsigned int id) {
       if (id != 0) {
@@ -142,7 +159,7 @@ class Queue: public SimObject, public Node_in, public Node_out {
     virtual void dispatch(sim_time time);
     void preempt(sim_time time);
     virtual unsigned int queue_size();
-    virtual IF_ValueReturnType IF_value(IF_ValueType type=IF_ValueType::sum);
+    virtual IF_ValueStruct IF_value(IF_ValueAggregationMethod type=IF_ValueAggregationMethod::sum);
     virtual bool is_working() {return true;};
 
     virtual ClonableObject *clone(ObjectCache *cache);

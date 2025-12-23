@@ -1,0 +1,5 @@
+digraph pmf_sum_error {
+    "Source" [c="[0.3,0.3,0.3]"];
+    "Sink" [c="[0.0,1.0]"];
+    "Source" -> "Sink";
+}

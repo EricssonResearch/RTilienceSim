@@ -14,9 +14,9 @@
 #include "queue.hh"
 #include "failingqueue.hh"
 
-IF_ValueReturnType FailingQueue::IF_value(IF_ValueType type)
+IF_ValueStruct FailingQueue::IF_value(IF_ValueAggregationMethod agg_method)
 {
-  IF_ValueReturnType IF_value = Queue::IF_value(type);
+  IF_ValueStruct IF_value = Queue::IF_value(agg_method);
 
   return IF_value;
 }

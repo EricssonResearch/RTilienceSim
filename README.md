@@ -20,14 +20,20 @@ code organization.
 ## Compilation and usage
 
 The main programs are in the `src` directory (and the most commonly used one
-is `dag_queues`). To compile them, do
+is `dag_queues`). It has a dependency towards Graphviz which on e.g. Ubuntu can be installed with:
+
+```
+	sudo apt-get install graphviz-dev
+```
+
+To compile the simulator tools, do
 
 ```
 	cd src 
 	make
 ```
 
-then, the simulator can be started with (for example)
+for the optimized instead use `make release`, then, the simulator can be started with (for example)
 
 ```
 	./dag_queues test.dot
@@ -38,9 +44,10 @@ where `test.dot` is a DOT file describing the DAG, for example
 ```
 digraph test {
     deadline="200";
-    "T0" [c="0.0,0.0,0.5,0.5",M="4"];
-    "T1" [c="0.0,0.8,0.2",M="2",t="timeout",tout="5",
-          pfail="0.01",precover="0.2",state_get="1",state_set="2"];
+    "T0" [c="[0.0,0.0,0.5,0.5]",M="4"];
+    "T1" [c="[0.0,0.8,0.2]",M="2",t="timeout",tout="5",
+          pfail_during="0.01",precover="0.2",
+		  state_get="1",state_set="2",state_type="distributed"];
     "T0" -> "T1";
 }
 ```
@@ -52,12 +59,12 @@ probability 0.5 of inter-arrival 3 time units). There are 4 such sources
 specified.
 The queue has service time 1 with probability 0.8 and service time 2 with
 probability 0.2 and there are 2 such queues. The queue (T1) has a timeout
-of 5 time units, a failure probability of 0.01 and a recovery probability of
+of 5 time units, a non-temporary failure probability of 0.01 and a recovery probability of
 0.2. These probabilities will override the ones specified as command line
 arguments.
 The queue (T1) will have a get/pull state latency of 1 when it is missing
 latest state and will have a set/push state latency of 2 when finished
-execution.
+execution and using a distributed state among instances.
 These latencies will override the ones specified as command line arguments.
 The `t`, i.e. which type of reliability is used, support these values:
 
@@ -108,6 +115,11 @@ simulator, use
 
 ```
 	CPPFLAGS="-DNDEBUG -DUNSAFE_CAST" CXXFLAGS="-O3" make
+```
+or
+
+```
+	make release
 ```
 
 To compile with ASAN, instead, use

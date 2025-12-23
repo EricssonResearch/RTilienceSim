@@ -77,7 +77,7 @@ void test_dpr_config_parsing() {
     std::string config_content = R"(
 splitting_method=DPR
 splitting_factors=[1.0,2.0,4.0,8.0]
-if_value_type=sum
+if_value_agg_method=sum
 if_scale=1.5
 if_fault_weight=2.0
 max_splits=1000
@@ -94,7 +94,7 @@ max_splits=1000
     TEST_ASSERT(conf->mu[2] == 4.0);
     TEST_ASSERT(conf->mu[3] == 8.0);
     TEST_ASSERT(conf->nbr_of_subsets == 4);
-    TEST_ASSERT(conf->if_value_type == IF_ValueType::sum);
+    TEST_ASSERT(conf->if_value_agg_method == IF_ValueAggregationMethod::sum);
     TEST_ASSERT(conf->if_scale == 1.5);
     TEST_ASSERT(conf->if_fault_weight == 2.0);
     TEST_ASSERT(conf->max_splits == 1000);
@@ -151,28 +151,28 @@ autotune_hmin_frac=0.05
     std::filesystem::remove("test_autotune.cfg");
 }
 
-void test_if_value_types() {
+void test_if_value_agg_methods() {
     std::string config_content1 = R"(
 splitting_method=DPR
 splitting_factors=[1.0,2.0]
-if_value_type=sum
+if_value_agg_method=sum
 )";
     
     create_test_config_file("test_if_sum.cfg", config_content1);
     SplittingConf* conf1 = read_splitting_config("test_if_sum.cfg", true);
-    TEST_ASSERT(conf1->if_value_type == IF_ValueType::sum);
+    TEST_ASSERT(conf1->if_value_agg_method == IF_ValueAggregationMethod::sum);
     delete conf1;
     std::filesystem::remove("test_if_sum.cfg");
     
     std::string config_content2 = R"(
 splitting_method=DPR
 splitting_factors=[1.0,2.0]
-if_value_type=min_mean
+if_value_agg_method=min_mean
 )";
     
     create_test_config_file("test_if_min_mean.cfg", config_content2);
     SplittingConf* conf2 = read_splitting_config("test_if_min_mean.cfg", true);
-    TEST_ASSERT(conf2->if_value_type == IF_ValueType::min_mean);
+    TEST_ASSERT(conf2->if_value_agg_method == IF_ValueAggregationMethod::min_mean);
     delete conf2;
     std::filesystem::remove("test_if_min_mean.cfg");
 }
@@ -223,6 +223,62 @@ color_low=green
     std::filesystem::remove("test_comments.cfg");
 }
 
+void test_importance_function_ql_sum() {
+    std::string config_content = R"(
+splitting_method=DPR
+splitting_factors=[1.0,2.0]
+importance_function=ql_sum
+)";
+    
+    create_test_config_file("test_if_ql_sum.cfg", config_content);
+    SplittingConf* conf = read_splitting_config("test_if_ql_sum.cfg", true);
+    TEST_ASSERT(conf->importance_function == ImportanceFunction::ql_sum);
+    delete conf;
+    std::filesystem::remove("test_if_ql_sum.cfg");
+}
+
+void test_importance_function_ql_mean_weighted() {
+    std::string config_content = R"(
+splitting_method=DPR
+splitting_factors=[1.0,2.0]
+importance_function=ql_mean_weighted
+)";
+    
+    create_test_config_file("test_if_ql_mean_weighted.cfg", config_content);
+    SplittingConf* conf = read_splitting_config("test_if_ql_mean_weighted.cfg", true);
+    TEST_ASSERT(conf->importance_function == ImportanceFunction::ql_mean_weighted);
+    delete conf;
+    std::filesystem::remove("test_if_ql_mean_weighted.cfg");
+}
+
+void test_importance_function_pot_max() {
+    std::string config_content = R"(
+splitting_method=DPR
+splitting_factors=[1.0,2.0]
+importance_function=pot_max
+)";
+    
+    create_test_config_file("test_if_pot_max.cfg", config_content);
+    SplittingConf* conf = read_splitting_config("test_if_pot_max.cfg", true);
+    TEST_ASSERT(conf->importance_function == ImportanceFunction::pot_max);
+    delete conf;
+    std::filesystem::remove("test_if_pot_max.cfg");
+}
+
+void test_max_samples() {
+    std::string config_content = R"(
+splitting_method=DPR
+splitting_factors=[1.0,2.0]
+max_samples=5000
+)";
+    
+    create_test_config_file("test_max_samples.cfg", config_content);
+    SplittingConf* conf = read_splitting_config("test_max_samples.cfg", true);
+    TEST_ASSERT(conf->max_samples == 5000);
+    delete conf;
+    std::filesystem::remove("test_max_samples.cfg");
+}
+
 int main() {
     std::cout << "Running splitting config tests..." << std::endl;
     int failed_tests = 0;
@@ -231,9 +287,13 @@ int main() {
     RUN_TEST(test_dpr_config_parsing, failed_tests);
     RUN_TEST(test_geometric_splitting_factors, failed_tests);
     RUN_TEST(test_autotune_config, failed_tests);
-    RUN_TEST(test_if_value_types, failed_tests);
+    RUN_TEST(test_if_value_agg_methods, failed_tests);
     RUN_TEST(test_color_parsing, failed_tests);
     RUN_TEST(test_comments_and_whitespace, failed_tests);
+    RUN_TEST(test_importance_function_ql_sum, failed_tests);
+    RUN_TEST(test_importance_function_ql_mean_weighted, failed_tests);
+    RUN_TEST(test_importance_function_pot_max, failed_tests);
+    RUN_TEST(test_max_samples, failed_tests);
     
     if (failed_tests == 0) {
         std::cout << "\n✓ All splitting config tests passed!" << std::endl;

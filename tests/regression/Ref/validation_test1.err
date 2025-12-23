@@ -1,0 +1,37 @@
+WARNING: node Source1 has state type but no get/set delays specified
+WARNING: source node Source1 has state type (sources don't use state)
+WARNING: source node Source1 has failure probabilities (sources don't fail)
+WARNING: source node Source1 has recovery settings (sources don't fail)
+WARNING: node Node1 has state type but no get/set delays specified
+ERROR: node Node2 has state delays but no state type
+WARNING: node Node2 has fail_state but no state type
+WARNING: node Node3 has state type but no get/set delays specified
+ERROR: node Node3 has state_cached but no remote state type
+ERROR: node Node4 has cache parameters but state_cached or remote state not set
+WARNING: node Node4 has fail_state but no state type
+WARNING: node Node5 has fail_state but no state type
+WARNING: node Node6 has fail_state but no state type
+ERROR: node Node6 has reliability type but n_replicas=1 (need >=2)
+WARNING: node Node7 has fail_state but no state type
+ERROR: critical node Node7 has timeout=5 or deadline=0
+WARNING: node Node8 has fail_state but no state type
+ERROR: timeout node Node8 has partial deadline=50
+WARNING: node Node9 has fail_state but no state type
+ERROR: c_percent node Node9 has invalid tout=150 (must be 1-100)
+WARNING: node Node10 has fail_state but no state type
+ERROR: c_percent node Node10 has partial deadline=30
+WARNING: node Node11 has fail_state but no state type
+ERROR: partial_dl node Node11 has timeout=20
+WARNING: node Node12 has fail_state but no state type
+ERROR: partial_dl node Node12 needs pdl=0 and DAG deadline=100
+WARNING: node Node13 has fail_state but no state type
+ERROR: dynamic node Node13 needs DAG deadline=100, no tout/pdl
+WARNING: node Node14 has fail_state but no state type
+WARNING: node Node14 has lb_type=rr but n_replicas=1
+WARNING: node Node15 has fail_state but no state type
+WARNING: node Node15 has recovery but no failure probabilities
+WARNING: node Node16 has fail_state but no state type
+WARNING: node Node16 has offset_type but is not a source
+WARNING: multiserver mode with reliability type on node Node6
+Error: DAG configuration validation failed
+1

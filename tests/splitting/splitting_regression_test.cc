@@ -98,6 +98,30 @@ int parse_subsets_from_json(const std::string& json_file) {
     return std::count(rt_lvl_str.begin(), rt_lvl_str.end(), ',') + 1;
 }
 
+// Parse total_samples from JSON
+unsigned int parse_total_samples_from_json(const std::string& json_file) {
+    std::string content = read_json_file(json_file);
+    size_t pos = content.find("\"total_samples\": ");
+    if (pos == std::string::npos) {
+        throw std::runtime_error("total_samples not found in JSON");
+    }
+    pos += 17;
+    size_t end = content.find_first_of(",}", pos);
+    return std::stoul(content.substr(pos, end - pos));
+}
+
+// Parse nbr_of_splits from JSON
+unsigned int parse_nbr_of_splits_from_json(const std::string& json_file) {
+    std::string content = read_json_file(json_file);
+    size_t pos = content.find("\"nbr_of_splits\": ");
+    if (pos == std::string::npos) {
+        throw std::runtime_error("nbr_of_splits not found in JSON");
+    }
+    pos += 17;
+    size_t end = content.find_first_of(",}", pos);
+    return std::stoul(content.substr(pos, end - pos));
+}
+
 // Parse JSON file and extract CDF as map of response_time -> cdf_value
 std::map<double, double> parse_cdf_from_json(const std::string& json_file) {
     std::map<double, double> cdf_map;
@@ -280,7 +304,8 @@ bool compare_json_files(const std::string& system_name, const std::string& curre
 }
 
 void run_splitting_test(const std::string& test_name, const std::string& system_name, 
-                      const std::string& splitting_config, int expected_subsets, double tolerance = 0.05, const std::string& reference_json = "") {
+                      const std::string& splitting_config, int expected_subsets, double tolerance = 0.05, const std::string& reference_json = "",
+                      int expected_samples = -1, int expected_splits = -1, bool compare_cdf = true) {
     std::string json_output = TEST_OUTPUT_DIR + test_name;
     std::string dot_file_path = DOT_FILES_DIR + system_name + ".dot";
     
@@ -292,7 +317,25 @@ void run_splitting_test(const std::string& test_name, const std::string& system_
                                " subsets, got " + std::to_string(num_subsets));
     }
     
-    compare_json_files(system_name, json_output + ".json", tolerance, reference_json);
+    if (expected_samples >= 0) {
+        unsigned int total_samples = parse_total_samples_from_json(json_output + ".json");
+        if (total_samples != (unsigned int)expected_samples) {
+            throw std::runtime_error("Expected " + std::to_string(expected_samples) + 
+                                   " samples, got " + std::to_string(total_samples));
+        }
+    }
+    
+    if (expected_splits >= 0) {
+        unsigned int nbr_of_splits = parse_nbr_of_splits_from_json(json_output + ".json");
+        if (nbr_of_splits != (unsigned int)expected_splits) {
+            throw std::runtime_error("Expected " + std::to_string(expected_splits) + 
+                                   " splits, got " + std::to_string(nbr_of_splits));
+        }
+    }
+    
+    if (compare_cdf) {
+        compare_json_files(system_name, json_output + ".json", tolerance, reference_json);
+    }
 }
 
 
@@ -375,7 +418,7 @@ void test_mm1_dpr_geometric() {
     std::string system_name = "single_exp_queue";
     std::string splitting_config = R"(
 splitting_method=DPR
-splitting_factors_geometric=[1.65, 50]
+splitting_factors_geometric=[1.2, 50]
 )";
     int expected_subsets = 50;
 
@@ -413,6 +456,72 @@ splitting_factors=[1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1
     run_splitting_test(std::string(__func__), system_name, splitting_config, expected_subsets, 1e-9, output_file + ".json");
 }
 
+void test_mm1_restart_max_samples() {
+    std::string system_name = "single_exp_queue";
+    std::string splitting_config = R"(
+splitting_method=RESTART
+splits=[2]
+levels=[10]
+max_samples=1000
+)";
+    int expected_subsets = 2;
+    int expected_samples = 1000;
+
+    run_splitting_test(std::string(__func__), system_name, splitting_config, expected_subsets, 0.05, "", expected_samples, -1, false);
+}
+
+void test_mm1_restart_max_splits() {
+    std::string system_name = "single_exp_queue";
+    std::string splitting_config = R"(
+splitting_method=RESTART
+splits=[2]
+levels=[10]
+max_splits=100
+)";
+    int expected_subsets = 2;
+    int expected_splits = 100 + 1;
+
+    run_splitting_test(std::string(__func__), system_name, splitting_config, expected_subsets, 0.05, "", -1, expected_splits, false);
+}
+
+void test_mm1_dpr_max_samples() {
+    std::string system_name = "single_exp_queue";
+    std::string splitting_config = R"(
+splitting_method=DPR
+splitting_factors=[1.0,2.0,3.0,4.0]
+max_samples=1000
+)";
+    int expected_subsets = 4;
+    int expected_samples = 1000;
+
+    run_splitting_test(std::string(__func__), system_name, splitting_config, expected_subsets, 0.05, "", expected_samples, -1, false);
+}
+
+void test_mm1_dpr_max_splits() {
+    std::string system_name = "single_exp_queue";
+    std::string splitting_config = R"(
+splitting_method=DPR
+splitting_factors=[1.0,2.0,3.0,4.0]
+max_splits=100
+)";
+    int expected_subsets = 4;
+    int expected_splits = 100 + 1;
+
+    run_splitting_test(std::string(__func__), system_name, splitting_config, expected_subsets, 0.05, "", -1, expected_splits, false);
+}
+
+void test_mm1_dpr_importance_pot_max() {
+    std::string system_name = "single_exp_queue";
+    std::string splitting_config = R"(
+splitting_method=DPR
+splitting_factors=[1.0,2.0,3.0,4.0]
+importance_function=pot_max
+)";
+    int expected_subsets = 4;
+
+    run_splitting_test(std::string(__func__), system_name, splitting_config, expected_subsets);
+}
+
 void test_multiqueue_restart_simple() {
     std::string system_name = "multi_exp_queues";
     std::string splitting_config = R"(
@@ -448,7 +557,7 @@ levels=[15, 30, 45, 60, 75, 90]
 
     std::string dot_file_path = DOT_FILES_DIR + system_name + ".dot";
     std::string output_file = TEST_OUTPUT_DIR + std::string(__func__) + "_ref";
-    
+
     run_dag_queues_no_splitting(dot_file_path, output_file);
 
     run_splitting_test(std::string(__func__), system_name, splitting_config, expected_subsets, 1e-9, output_file + ".json");
@@ -469,7 +578,7 @@ void test_multiqueue_dpr_complex() {
     std::string system_name = "multi_exp_queues";
     std::string splitting_config = R"(
 splitting_method=DPR
-splitting_factors=[1.0,2.4,3.8,5.2,6.6,8.0,9.4,10.8,12.2,13.6,15.0,16.4,17.8,19.2,20.6,22.0,23.4,24.8,26.2,27.6,29.0,30.4,31.8,33.2,34.6,36.0,37.4,38.8,40.2,41.6]
+splitting_factors=[1.0,1.2,1.9,2.6,3.3,4.0,4.7,5.4,6.1,6.8,7.5,8.2,8.9,9.6,10.3,11.0,11.7,12.4,13.1,13.8,14.5,15.2,15.9,16.6,17.3,18.0,18.7,19.4,20.1,20.8]
 )";
     int expected_subsets = 30;
 
@@ -480,7 +589,7 @@ void test_multiqueue_dpr_complex_reordering() {
     std::string system_name = "multi_exp_queues";
     std::string splitting_config = R"(
 splitting_method=DPR
-splitting_factors=[15.0,3.8,29.0,1.0,40.2,12.2,24.8,6.6,37.4,19.2,2.4,33.2,10.8,26.2,41.6,5.2,17.8,36.0,9.4,22.0,38.8,13.6,27.6,8.0,20.6,34.6,16.4,30.4,23.4,31.8]
+splitting_factors=[7.5,1.9,14.5,1.0,20.1,6.1,12.4,3.3,18.7,9.6,1.2,16.6,5.4,13.1,20.8,2.6,8.9,18.0,4.7,11.0,19.4,6.8,13.8,4.0,10.3,17.3,8.2,15.2,11.7,15.9]
 )";
     int expected_subsets = 30;
 
@@ -491,9 +600,9 @@ void test_multiqueue_dpr_geometric() {
     std::string system_name = "multi_exp_queues";
     std::string splitting_config = R"(
 splitting_method=DPR
-splitting_factors_geometric=[1.65, 50]
+splitting_factors_geometric=[1.2, 30]
 )";
-    int expected_subsets = 50;
+    int expected_subsets = 30;
 
     run_splitting_test(std::string(__func__), system_name, splitting_config, expected_subsets);
 }
@@ -503,12 +612,85 @@ void test_multiqueue_dpr_autotune() {
     std::string splitting_config = R"(
 splitting_method=DPR
 autotune = true
-autotune_max_subsets = 50
+autotune_max_subsets = 30
 autotune_samples = 10000
 autotune_max_itrs = 5
 autotune_hmin_frac = 0.01
 )";
-    int expected_subsets = 50;
+    int expected_subsets = 30;
+
+    run_splitting_test(std::string(__func__), system_name, splitting_config, expected_subsets);
+}
+
+void test_multiqueue_dpr_importance_pot_max() {
+    std::string system_name = "multi_exp_queues";
+    std::string splitting_config = R"(
+splitting_method=DPR
+splitting_factors=[1.0,2.0,3.0,4.0]
+importance_function=pot_max
+)";
+    int expected_subsets = 4;
+
+    run_splitting_test(std::string(__func__), system_name, splitting_config, expected_subsets);
+}
+
+void test_multiqueue_dpr_importance_ql_mean_weighted() {
+    std::string system_name = "multi_exp_queues";
+    std::string splitting_config = R"(
+splitting_method=DPR
+splitting_factors=[1.0,2.0,3.0,4.0]
+importance_function=ql_mean_weighted
+)";
+    int expected_subsets = 4;
+
+    run_splitting_test(std::string(__func__), system_name, splitting_config, expected_subsets);
+}
+
+void test_multiqueue_dpr_if_value_agg_min_mean() {
+    std::string system_name = "multi_exp_queues";
+    std::string splitting_config = R"(
+splitting_method=DPR
+splitting_factors=[1.0,2.0,3.0,4.0]
+if_value_agg_method=min_mean
+)";
+    int expected_subsets = 4;
+
+    run_splitting_test(std::string(__func__), system_name, splitting_config, expected_subsets);
+}
+
+void test_multiqueue_dpr_combined_settings() {
+    std::string system_name = "multi_exp_queues";
+    std::string splitting_config = R"(
+splitting_method=DPR
+splitting_factors=[1.0,2.0,3.0,4.0]
+importance_function=ql_mean_weighted
+if_value_agg_method=min_mean
+)";
+    int expected_subsets = 4;
+
+    run_splitting_test(std::string(__func__), system_name, splitting_config, expected_subsets);
+}
+
+void test_multiqueue_dpr_if_scale_high() {
+    std::string system_name = "multi_exp_queues";
+    std::string splitting_config = R"(
+splitting_method=DPR
+splitting_factors=[1.0,2.0,3.0,4.0]
+if_scale=2.0
+)";
+    int expected_subsets = 4;
+
+    run_splitting_test(std::string(__func__), system_name, splitting_config, expected_subsets);
+}
+
+void test_multiqueue_dpr_if_scale_low() {
+    std::string system_name = "multi_exp_queues";
+    std::string splitting_config = R"(
+splitting_method=DPR
+splitting_factors=[1.0,2.0,3.0,4.0]
+if_scale=0.5
+)";
+    int expected_subsets = 4;
 
     run_splitting_test(std::string(__func__), system_name, splitting_config, expected_subsets);
 }
@@ -529,7 +711,6 @@ splitting_factors=[1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1
     run_splitting_test(std::string(__func__), system_name, splitting_config, expected_subsets, 1e-9, output_file + ".json");
 }
 
-
 int main() {
     std::cout << "Running splitting regression tests..." << std::endl;
     int failed_tests = 0;
@@ -545,6 +726,11 @@ int main() {
     RUN_TEST(test_mm1_dpr_geometric, failed_tests);
     RUN_TEST(test_mm1_dpr_autotune, failed_tests);
     RUN_TEST(test_mm1_dpr_nosplit, failed_tests);
+    RUN_TEST(test_mm1_restart_max_samples, failed_tests);
+    RUN_TEST(test_mm1_restart_max_splits, failed_tests);
+    RUN_TEST(test_mm1_dpr_max_samples, failed_tests);
+    RUN_TEST(test_mm1_dpr_max_splits, failed_tests);
+    RUN_TEST(test_mm1_dpr_importance_pot_max, failed_tests);
     RUN_TEST(test_multiqueue_restart_simple, failed_tests);
     RUN_TEST(test_multiqueue_restart_complex, failed_tests);
     RUN_TEST(test_multiqueue_restart_nosplit, failed_tests);
@@ -553,7 +739,14 @@ int main() {
     RUN_TEST(test_multiqueue_dpr_complex_reordering, failed_tests);
     RUN_TEST(test_multiqueue_dpr_geometric, failed_tests);
     RUN_TEST(test_multiqueue_dpr_autotune, failed_tests);
+    RUN_TEST(test_multiqueue_dpr_importance_pot_max, failed_tests);
+    RUN_TEST(test_multiqueue_dpr_importance_ql_mean_weighted, failed_tests);
+    RUN_TEST(test_multiqueue_dpr_if_value_agg_min_mean, failed_tests);
+    RUN_TEST(test_multiqueue_dpr_combined_settings, failed_tests);
+    RUN_TEST(test_multiqueue_dpr_if_scale_high, failed_tests);
+    RUN_TEST(test_multiqueue_dpr_if_scale_low, failed_tests);
     RUN_TEST(test_multiqueue_dpr_nosplit, failed_tests);
+
     
     if (failed_tests == 0) {
         std::cout << "\n✓ All regression tests passed!" << std::endl;

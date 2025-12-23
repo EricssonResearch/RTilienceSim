@@ -9,6 +9,7 @@
 #include "simobject.hh"
 #include "queuableentity.hh"
 #include "priorityqueue.hh"
+#include "clonableobject.hh"
 #include "event.hh"
 #include "eventlist.hh"
 #include "randomvar.hh"

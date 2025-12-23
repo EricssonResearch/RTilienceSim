@@ -213,20 +213,26 @@ When using the \fB-X\fR option, a splitting configuration file controls advanced
 
 .SS Configuration Parameters
 .TP
-.B splitting_method = \fI{RESTART|DPR}\fR
-Splitting algorithm to use
-.TP
-.B splits = [\fIN1, N2, ...\fR]
-Splitting factors for RESTART method
+.B splitting_method = \fI{DPR|RESTART}\fR
+Splitting algorithm to use. DPR is the default and many of the tunable parameters are DPR exclusive.
 .TP
 .B levels = [\fIL1, L2, ...\fR]
 Splitting levels for RESTART method
+.TP
+.B splits = [\fIN1, N2, ...\fR]
+Number of splits for each level for RESTART method
 .TP
 .B splitting_factors = [\fIF1, F2, ...\fR]
 Oversampling factors for DPR method
 .TP
 .B splitting_factors_geometric = [\fIr, N\fR]
 Geometric series parameters: ratio \fIr\fR, \fIN\fR subsets
+.TP
+.B max_samples = \fIN\fR
+Maximum number of total RT samples gathered over all trajectories. If 0 then no maximum is set.  
+.TP
+.B max_splits = \fIN\fR
+Maximum number of splits performed. If 0 then no maximum is set.  
 .TP
 .B autotune = \fI{true|false}\fR
 Enable automatic parameter tuning
@@ -242,6 +248,24 @@ Maximum autotuning iterations
 .TP
 .B autotune_hmin_frac = \fIF\fR
 Minimum fraction for subset updates
+.TP
+.B if_value_agg_method = \fI{sum|min_mean}\fR
+The method to use for aggregating IF values over load balanced queues
+.RS
+.IP \(bu 2
+\fBsum\fR: simple sum
+.IP \(bu 2
+\fBmin_mean\fR: minimum IF value + mean IF value
+.RE
+.TP
+.B if_scale = \fIF\fR
+Scaling of the number of subsets, e.g., F=0.1 implies that IF_value=1..10 belongs to subset 1.
+.TP
+.B color_low = \fI{red|green|yellow|blue|magenta|cyan|black|white}\fR
+Color code for low valued elements in the response time per subset matrix 
+.TP
+.B color_high = \fI{red|green|yellow|blue|magenta|cyan|black|white}\fR
+Color code for high valued elements in the response time per subset matrix 
 
 .SS Example Splitting Configuration
 .nf

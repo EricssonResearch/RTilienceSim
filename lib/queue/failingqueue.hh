@@ -172,7 +172,7 @@ class FailingQueue : public Queue {
     }
 
     virtual bool is_working() { return working; }
-    virtual IF_ValueReturnType IF_value(IF_ValueType type=IF_ValueType::sum);
+    virtual IF_ValueStruct IF_value(IF_ValueAggregationMethod type=IF_ValueAggregationMethod::sum);
 
     virtual ClonableObject *clone(ObjectCache *cache);
 };

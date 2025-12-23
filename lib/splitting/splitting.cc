@@ -70,11 +70,6 @@ void run_splitting(EventList *eventlist, std::vector<Queue *> q, Sink *sink, std
   std::cout << "Running splitting\n";
   if (config->splitting_config->splitting_method == SplittingMethod::RESTART) {
 
-    if (config->splitting_config->autotune) {
-      std::cerr << "No autotune implemented for splitting method RESTART" << std::endl;
-      exit(1);
-    }
-
     state.sink->initialize_stats();
     splitting_RESTART(&state);
 
@@ -152,17 +147,6 @@ std::string parseColor(std::string val) {
         return color;
 }
 
-// Parameter <type> (default) # comment
-// splitting_method <string> (RESTART) # Can be either RESTART or DPR.
-// splits <list[unsigned int]> # RESTART parameter, the number of splits performed at each level crossing. Should be of the same length as levels.
-// levels <list[unsigned int]> # RESTART parameter, the levels of the importance function. Should be of the same length as splits.
-// splitting_factors <list[double]> # DPR parameter, the oversampling of each subset. The number of subsets is the same as the length of this vector.
-// splitting_factors_geometric <tuple[double, unsigned int]> # DPR parameter, a list [a, N] that creates a splitting_factor of length N where element i has splitting factor a^i.
-// autotune <bool> (false) # whether to use autotuning, only implemented for DPR.
-// autotune_max_subsets <unsigned int> (30) # The maximum number of subsets to use when autotuning.
-// autotune_samples <unsigned int> (10000) # The samples used for the explorative subset analysis when autotuning.
-// autotune_max_itrs <unsigned int> (5) # The maximum number of iterations when autotuning.
-// autotune_hmin_frac <double> (0.01) # The fraction of samples required for a subset splitting factor to be updated in each iteration.
 SplittingConf* read_splitting_config(std::string filename, bool silent) {
 
   if (!silent) std::cout << "#Parsing splitting config " << filename << std::endl;
@@ -235,19 +219,31 @@ SplittingConf* read_splitting_config(std::string filename, bool silent) {
           std::cerr << "option autotune_hmin_frac must lie within (0, 1), not " << splitting_config->autotune_hmin_frac << std::endl;
           exit(1);
         }
-      } else if (key == "if_value_type") {
+      } else if (key == "if_value_agg_method") {
         if (val == "sum") {
-          splitting_config->if_value_type = IF_ValueType::sum;
+          splitting_config->if_value_agg_method = IF_ValueAggregationMethod::sum;
         } else if (val == "min_mean") {
-          splitting_config->if_value_type = IF_ValueType::min_mean;
+          splitting_config->if_value_agg_method = IF_ValueAggregationMethod::min_mean;
         } else {
-          std::cerr << "option if_value_type must be either \"sum\" or \"min_mean\" not \"" << val << "\"" << std::endl;
+          std::cerr << "option if_value_agg_method must be either \"sum\" or \"min_mean\" not \"" << val << "\"" << std::endl;
           exit(1);
+        }
+      } else if (key == "importance_function") {
+        if (val == "ql_sum") {
+          splitting_config->importance_function = ImportanceFunction::ql_sum;
+        } else if (val == "ql_mean_weighted") {
+          splitting_config->importance_function = ImportanceFunction::ql_mean_weighted;
+        } else if (val == "pot_max") {
+          splitting_config->importance_function = ImportanceFunction::pot_max;
+        } else {
+          std::cerr << "option importance_function must be either \"ql_sum\" or \"ql_mean_weighted\" not \"" << val << "\"" << std::endl;
         }
       } else if (key == "if_scale") {
         splitting_config->if_scale = std::stod(val);
       } else if (key == "if_fault_weight") {
         splitting_config->if_fault_weight = std::stod(val);
+      } else if (key == "max_samples") {
+        splitting_config->max_samples = std::stoul(val);
       } else if (key == "max_splits") {
         splitting_config->max_splits = std::stoul(val);
       } else if (key == "color_low") {
@@ -267,8 +263,14 @@ SplittingConf* read_splitting_config(std::string filename, bool silent) {
 
   if (splitting_config->splitting_method == SplittingMethod::RESTART) {
     if (splitting_config->autotune) {
-      splitting_config->splits = std::vector<unsigned int>(splitting_config->nbr_of_subsets-1, 1);
-      splitting_config->levels = std::vector<unsigned int>(splitting_config->nbr_of_subsets-1, 1);
+      std::cerr << "No autotune implemented for splitting method RESTART" << std::endl;
+      exit(1);
+		} else if (splitting_config->importance_function != ImportanceFunction::ql_sum) {
+      std::cerr << "Only importance_function=ql_sum implemented for splitting method RESTART" << std::endl;
+      exit(1);
+		} else if (std::abs(splitting_config->if_scale - 1.0) > 1e-9) {
+      std::cerr << "Only if_scale=1.0 for splitting method RESTART" << std::endl;
+      exit(1);
     } else {
       if (splitting_config->splits.empty() || splitting_config->levels.empty()) {
         std::cerr << "splits and levels must be defined for splitting_method = RESTART" << std::endl;

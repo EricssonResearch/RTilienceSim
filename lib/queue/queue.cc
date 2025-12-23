@@ -50,7 +50,7 @@ void Queue::serve(sim_time t)
   assert_x(block_time, 0);
   block_time = t;
   remaining_et = exec->sample();
-  executor->wakeup(t, served);
+  if (!preempted) executor->wakeup(t, served);
 }
 
 void Queue::discard(sim_time t)
@@ -82,6 +82,7 @@ void Queue::dispatch(sim_time t)
   start_time = t;
   blocking_time += t - block_time;
   block_time = 0;
+  preempted = false;
 }
 
 void Queue::preempt(sim_time t)
@@ -96,6 +97,7 @@ void Queue::preempt(sim_time t)
     end = nullptr;
     block_time = t;
   }
+  if (served) preempted = true;
 }
 
 void Queue::arrival(sim_time t, Packet *p)
@@ -123,23 +125,30 @@ void Queue::arrival(sim_time t, Packet *p)
 void Queue::action(sim_time time, Event *e)
 {
   if (e == end) {
+    Packet *old;
+
+    assert(preempted == false);
     assert_x(block_time, 0);
     assert(served);
     active_time += time - start_time;
-    next_node->arrival(time, served);
+    old = served;
     served = CAST(q.popFirst(), Packet *);
     end = nullptr;
+    if (served == nullptr) {
+      assert(size == 0);
+      executor->sleep(time);
+    }
+    next_node->arrival(time, old);
     if (served) {
-      remaining_et -= time - start_time;
-      start_time = 0;
+      if (!preempted) {
+        remaining_et -= time - start_time;
+        start_time = 0;
+      }
       size--;
       if (served->getResend() > 0) {
         resend_size--;
       }
       serve(time);
-    } else {
-      assert(size == 0);
-      executor->sleep(time);
     }
   } else {
     abort();

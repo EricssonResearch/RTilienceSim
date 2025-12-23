@@ -7,8 +7,12 @@
 #include <fstream>
 #include <vector>
 
+enum ImportanceFunction {
+  ql_sum, ql_mean_weighted, pot_max
+};
+
 enum SplittingMethod {
-  RESTART, DPR
+  DPR, RESTART
 };
 
 struct SplittingConf {
@@ -16,18 +20,19 @@ struct SplittingConf {
   std::vector<unsigned int> splits;
   std::vector<double> mu;
   unsigned int nbr_of_subsets;
-  unsigned int max_samples;
+  unsigned int max_samples = 0;
+  unsigned int max_splits = 0;
   bool autotune = false;
   unsigned int autotune_max_subsets = 30;
   unsigned int autotune_samples = 10000;
   unsigned int autotune_max_itrs = 5;
   double autotune_hmin_frac = 0.01;
-  SplittingMethod splitting_method = SplittingMethod::RESTART;
+  SplittingMethod splitting_method = SplittingMethod::DPR;
   std::string splitting_dir = "./splitting_extra";
-  IF_ValueType if_value_type = IF_ValueType::sum;
+  ImportanceFunction importance_function = ImportanceFunction::ql_sum;
+  IF_ValueAggregationMethod if_value_agg_method = IF_ValueAggregationMethod::sum;
   double if_scale = 1.0;
-  double if_fault_weight = 1.0;
-  unsigned int max_splits = 0;
+  double if_fault_weight = 1.0; // Name should be updated when incorporated
   std::string color_low = "";
   std::string color_high = "";
 };

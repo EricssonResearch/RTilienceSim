@@ -271,7 +271,7 @@ int SynchronizedState::getState(sim_time time, Packet *p, SimObject *e)
   if (n != future_writes.end()) {
     /* There is a pending write which will provide the needed state */
     if (n->second.second + 1 == p->getPktID() || n->second.second == last_pkt_id) {
-      if (n->second.first > time && n->second.first <= time + delay) {
+      if (n->second.first >= time && n->second.first <= time + delay) {
         /* The state will arrive before the delay */
         delay = n->second.first - time;
       } else if (delay > 0) {
@@ -330,6 +330,7 @@ void SynchronizedState::fail_status(sim_time time, int status, Packet *p) {
     warm_state_event->setObject(this);
     if (event_list->insert(warm_state_event) < 0) {
       delete warm_state_event;
+      warm_state_event = nullptr;
     }
   } else if (status == QUEUE_STATUS_FAILED) {
     working = false;
@@ -351,6 +352,7 @@ void SynchronizedState::fail_status(sim_time time, int status, Packet *p) {
     warm_state_event->setObject(this);
     if (event_list->insert(warm_state_event) < 0) {
       delete warm_state_event;
+      warm_state_event = nullptr;
     }
   }
   // std::cout << time << ": " << "State " << state_id << " failed with status " << status << " and packet " << (p == nullptr ? 0 : p->getFlowID()) << ":" << (p == nullptr ? 0 : p->getPktID()) << std::endl;

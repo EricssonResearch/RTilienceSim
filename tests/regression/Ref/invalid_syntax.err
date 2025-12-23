@@ -1,0 +1,3 @@
+Error: syntax error in line 1 near 'invalid'
+Could not parse dag file: ValidationDots/invalid_syntax.dot
+1

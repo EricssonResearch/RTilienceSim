@@ -9,7 +9,7 @@ CXXFLAGS+=-std=c++20
 CXXFLAGS+=-g
 CFLAGS+=-g
 
-CPPFLAGS+=-I../lib/base -I../lib/queue -I../lib/splitting
+CPPFLAGS+=-I../lib/base -I../lib/queue -I../lib/dag -I../lib/splitting
 LDLIBS=-lcgraph
 
 SIM_OBJS=accountableentity.o eventlist.o periodicevent.o clonableobject.o stat.o \
@@ -23,10 +23,12 @@ QUEUE_OBJS+=statefulqueue.o dummystate.o diststate.o synchronizedstate.o remotes
 QUEUE_OBJS+=statefulqueue_splitting.o failingqueue_splitting.o balancedqueues_splitting.o queue_splitting.o 
 QUEUE_OBJS+=printstate.o common.o
 SPLIT_OBJS+=sinksplitting.o statesplitting.o method_dpr.o method_restart.o splitting.o
+DAG_OBJS=dag_io.o dag_utils.o dag_validation.o
 S_OBJS=$(patsubst %, ../lib/base/%, $(SIM_OBJS))
 Q_OBJS=$(patsubst %, ../lib/queue/%, $(QUEUE_OBJS))
+D_OBJS=$(patsubst %, ../lib/dag/%, $(DAG_OBJS))
 X_OBJS=$(patsubst %, ../lib/splitting/%, $(SPLIT_OBJS))
-OBJS=$(S_OBJS) $(Q_OBJS) $(X_OBJS)
+OBJS=$(S_OBJS) $(Q_OBJS) $(X_OBJS) $(D_OBJS)
 OBJS+=dag_queues.o dag_ftrtc.o dag_test.o
 
 uname_s := $(shell uname -s)
@@ -42,7 +44,7 @@ all: $(APPS)
 % : %.cc
 % : %.o
 
-% : %.o $(S_OBJS) $(Q_OBJS) $(X_OBJS) dag_io.o dag_utils.o
+% : %.o $(S_OBJS) $(Q_OBJS) $(X_OBJS) $(D_OBJS)
 	$(LINK.o) $(LDFLAGS) $^ $(LDLIBS) -o $@
 
 release:
@@ -54,6 +56,8 @@ clean:
 
 allclean: clean
 	rm -f *.d
+	rm -f ../lib/dag/*.o
+	rm -f ../lib/dag/*.d
 	rm -f ../lib/queue/*.o
 	rm -f ../lib/queue/*.d
 	rm -f ../lib/base/*.o
@@ -62,6 +66,6 @@ allclean: clean
 	rm -f ../lib/splitting/*.d
 
 %.d: %.cc
-	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -MM -MF $@ $<
+	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -MM -MF $@ -MT $*.o $<
 
 -include $(OBJS:.o=.d)

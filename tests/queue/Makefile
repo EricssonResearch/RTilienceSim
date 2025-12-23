@@ -59,7 +59,7 @@ allclean: clean
 	rm -f ../../lib/base/*.d
 
 %.d: %.cc
-	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -MM -MF $@ $<
+	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -MM -MF $@ -MT $*.o $<
 
 -include $(OBJS:.o=.d)
 

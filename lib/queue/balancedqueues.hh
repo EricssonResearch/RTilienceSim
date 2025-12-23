@@ -69,6 +69,9 @@ class BalancedQueue: public Queue {
     virtual sim_time getActive(unsigned int i) {
       return queues.at(i).get().getActive(0);
     }
+    void setExecutor(Executor *e, unsigned int i) {
+      queues.at(i).get().setExecutor(e, 0);
+    }
     virtual sim_time getFail(unsigned int i) {
       return queues.at(i).get().getFail(0);
     }
@@ -76,7 +79,7 @@ class BalancedQueue: public Queue {
       return queues.at(i).get().getBlocking(0);
     }
     virtual unsigned int queue_size();
-    virtual IF_ValueReturnType IF_value(IF_ValueType type=IF_ValueType::sum);
+    virtual IF_ValueStruct IF_value(IF_ValueAggregationMethod type=IF_ValueAggregationMethod::sum);
 
     virtual ClonableObject *clone(ObjectCache *cache);
 };

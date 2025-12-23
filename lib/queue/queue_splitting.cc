@@ -16,13 +16,18 @@
 
 unsigned int Queue::queue_size()
 {
-  return size;
+  unsigned int qs = 0;
+  if (served != nullptr) {
+    qs++; // The packet currently being served should also count towards the total queue length
+  }
+  return qs + size;
 }
 
-IF_ValueReturnType Queue::IF_value(IF_ValueType type)
+IF_ValueStruct Queue::IF_value(IF_ValueAggregationMethod agg_method)
 {
-  (void)type;
+  (void)agg_method;
   unsigned int cnt = 0;
+  unsigned int mp = 0;
   QueuableEntity *e = q.next(nullptr);
   Packet *p = nullptr;
 
@@ -32,12 +37,20 @@ IF_ValueReturnType Queue::IF_value(IF_ValueType type)
     p = CAST(e, Packet *);
     if (p) {
       cnt += p->getTotalResend();
+      if (mp < p->getPotentialDelay()) {
+          mp = p->getPotentialDelay();
+      }
     }
   }
   if (served) {
     cnt += served->getTotalResend();
+    if (mp < served->getPotentialDelay()) {
+        mp = served->getPotentialDelay();
+    }
+
   }
 
-  return std::make_tuple(size, cnt);
+  return IF_ValueStruct(size, cnt, mp);
+
 }
 

@@ -48,7 +48,7 @@ allclean: clean
 	rm -f *.d
 
 %.d: %.cc
-	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -MM -MF $@ $<
+	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -MM -MF $@ -MT $*.o $<
 
 -include $(OBJS:.o=.d)
 

@@ -186,8 +186,8 @@ void SinkSplitting::print(void) {
 
   std::cout << "#Received " << stats->total_samples << " packets (" <<  stats->samples[my_id] << " orig sim), over " << stats->nbr_of_splits << " splits" << std::endl;
 
-  std::cout << "#Response time counts per level:" << std::endl;
-  std::cout << std::setw(10) << "rt/lvl";
+  std::cout << "#Response time counts per subset:" << std::endl;
+  std::cout << std::setw(10) << "rt/subset";
   for (unsigned int i = 0; i < nbr_of_subsets; i++) {
     std::cout << std::setw(8) << i;
   }

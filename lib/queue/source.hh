@@ -13,8 +13,9 @@ class Source: public SimObject, public ClonableObject, public Node_out {
     SporadicEvent *arrival;
     unsigned int flow_id;
     EventList *eventlist;
+    Packet *prev_packet;
   public:
-    Source(RandomVar *interarrival, EventList *l, Node_in *next, long long offset = 0): Node_out(next), cnt(0), eventlist(l) {
+    Source(RandomVar *interarrival, EventList *l, Node_in *next, long long offset = 0): Node_out(next), cnt(0), eventlist(l), prev_packet(nullptr) {
       arrival = new SporadicEvent(offset, interarrival, l);
       arrival->setObject(this);
       if (interarrival) flow_id = flows++;
@@ -33,13 +34,17 @@ class Source: public SimObject, public ClonableObject, public Node_out {
     virtual void action(sim_time time, Event *e) {
       if (e == arrival) {
         Packet *p = new Packet(time, cnt++, stats, flow_id);
-	next_node->arrival(time, p);
+        prev_packet = p;
+        next_node->arrival(time, p);
       } else {
         abort();
       }
     }
     unsigned long int getPackets(void) {
       return cnt;
+    }
+    Packet *getPreviousSentPacket(void) {
+      return prev_packet;
     }
     unsigned int getFlowID() {
       return flow_id;

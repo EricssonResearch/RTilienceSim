@@ -1,4 +1,4 @@
-/* Copyright (c) 2024-2025 Ericsson AB				*/
+/* Copyright (c) 2024-2026 Ericsson AB				*/
 /* Licensed under the MIT License. See LICENSE.txt for details.	*/
 
 #include <stdio.h>
@@ -7,6 +7,7 @@
 #include <string.h>
 #include <limits.h>
 #include <assert.h>
+#include <math.h>
 #include <graphviz/cgraph.h>
 
 #include "dag.h"
@@ -33,7 +34,6 @@ static int pmf_read_1(double *pmf, const char *s)
   unsigned int cnt = 0;
   double sum = 0;
 
-  //printf("PMF: %s\n", s);
   while (*s) {
     if (*s == ',' || *s == ']') {
       if (cnt >= PMF_SIZE) {
@@ -49,8 +49,9 @@ static int pmf_read_1(double *pmf, const char *s)
     }
     s++;
   }
-  if (sum != 1.0) {
-    fprintf(stderr,"ERROR: pmf must sum to 1!\n");
+  if (fabs(sum - 1.0) > 1e-9) {
+    fprintf(stderr,"ERROR: pmf must sum to 1, %f difference !\n", 1.0 - sum);
+    exit(EXIT_FAILURE);
   }
   return cnt;
 }
@@ -84,6 +85,10 @@ static int pmf_read_2(double *pmf, const char *s)
       p[i++] = *s;
     }
     s++;
+  }
+  if (fabs(sum - 1.0) > 1e-9) {
+    fprintf(stderr,"ERROR: pmf must sum to 1, %f difference !\n", 1.0 - sum);
+    exit(EXIT_FAILURE);
   }
   return cnt;
 }
@@ -569,7 +574,12 @@ struct dag *dag_read(const char *fname)
     int recover_len;
 
     strcpy(res->nodes[cnt].name, agnameof(n));
-    pmf_read(res->nodes[cnt].c_pmf, agget(n, "c"));
+    if (pmf_read(res->nodes[cnt].c_pmf, agget(n, "c")) < 0) {
+      fprintf(stderr, "ERROR: failed to read c pmf for node %s\n", res->nodes[cnt].name);
+      free(res);
+      agclose(g);
+      return NULL;
+    }
     res->nodes[cnt].type = type_read(n);
     res->nodes[cnt].n_replicas = m_read(n);
     res->nodes[cnt].offset_type = offset_read(n);
@@ -601,48 +611,6 @@ struct dag *dag_read(const char *fname)
     res->nodes[cnt].state_read_through = state_readthrough_read(n);
     res->nodes[cnt].state_fail_state = fail_state_read(n);
 
-    
-    if (res->nodes[cnt].type == TASK_CRITICAL) {
-      if (res->nodes[cnt].tout || res->nodes[cnt].dline) {
-        fprintf(stderr, "ERROR: critical node with deadline or timeout?\n");
-        agclose(g);
-
-        return NULL;
-      }
-    } else if (res->nodes[cnt].type == TIMEOUT) {
-      if (/*!res->nodes[cnt].tout ||*/ res->nodes[cnt].dline) {
-        fprintf(stderr, "ERROR: timeout = 0 or deadline with timeout?\n");
-        agclose(g);
-
-        return NULL;
-      }
-    } else if (res->nodes[cnt].type == CPERCENT) {
-      if (!res->nodes[cnt].tout || res->nodes[cnt].tout > 100 || res->nodes[cnt].dline) {
-        fprintf(stderr, "ERROR: wrong c percentage or partial deadline with timeout?\n");
-        agclose(g);
-
-        return NULL;
-      }
-    } else if (res->nodes[cnt].type == PARTIAL_DL) {
-      if (res->nodes[cnt].tout || !res->nodes[cnt].dline) {
-        fprintf(stderr, "ERROR: deadline = 0 or timeout with partial deadline?\n");
-        agclose(g);
-
-        return NULL;
-      }
-    } else if (res->nodes[cnt].type == DYNAMIC) {
-      if (!res->deadline || res->nodes[cnt].tout || res->nodes[cnt].dline ) {
-        fprintf(stderr, "ERROR: dynamic mode mush have e2e deadline and can't have timeout nor partial deadline!\n");
-        agclose(g);
-
-        return NULL;
-      }  
-    } else if (res->nodes[cnt].type) {
-      fprintf(stderr, "ERROR: unknown node type?\n");
-      agclose(g);
-
-      return NULL;
-    }
     n = agnxtnode(g,n);
     cnt++;
   }
@@ -653,14 +621,14 @@ struct dag *dag_read(const char *fname)
     Agedge_t    *e;
 
     e = agfstout(g, n);
-    /* TODO: Add some checks! */
     while (e) {
       int out = find_node(res, agnameof(aghead(e)));
 
       if (out < 0) {
+        fprintf(stderr, "ERROR: no such node: %s\n", agnameof(aghead(e)));
         free(res);
-
-	return NULL;
+        agclose(g);
+        return NULL;
       }
       res->m[cnt + res->n_nodes * out] = true;
       e = agnxtout(g, e);

@@ -1,0 +1,3 @@
+ERROR: failed to read c pmf for node Source
+Could not parse dag file: ValidationDots/missing_c_pmf.dot
+1

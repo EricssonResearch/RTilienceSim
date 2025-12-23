@@ -1,0 +1,3 @@
+ERROR: failed to read c pmf for node NonExistentNode
+Could not parse dag file: ValidationDots/no_such_node.dot
+1

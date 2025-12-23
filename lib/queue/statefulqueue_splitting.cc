@@ -18,8 +18,8 @@ unsigned int StatefulQueue::queue_size()
   return queue->queue_size();
 }
 
-IF_ValueReturnType StatefulQueue::IF_value(IF_ValueType type)
+IF_ValueStruct StatefulQueue::IF_value(IF_ValueAggregationMethod agg_method)
 {
-  return queue->IF_value(type);
+  return queue->IF_value(agg_method);
 }
 

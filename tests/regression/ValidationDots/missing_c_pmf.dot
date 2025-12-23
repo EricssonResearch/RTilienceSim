@@ -1,0 +1,5 @@
+digraph missing_c_pmf {
+    "Source" [M="1"];
+    "Sink" [c="[0.0,1.0]"];
+    "Source" -> "Sink";
+}

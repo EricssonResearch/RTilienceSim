@@ -112,14 +112,15 @@ class Packet: public QueuableEntity, public TimeTrack, public ClonableObject {
     unsigned int pkt_id;
     unsigned int resend;
     unsigned int total_resend;
+    unsigned int potential_delay;
     PacketStats *stats;
   public:
     static std::ofstream tf;
     static bool trace_enabled;
-    Packet(sim_time t, unsigned int id, PacketStats *s, unsigned int f = 0):  arrival(t), flow_id(f), pkt_id(id), resend(0), total_resend(0), stats(s) {
+    Packet(sim_time t, unsigned int id, PacketStats *s, unsigned int f = 0):  arrival(t), flow_id(f), pkt_id(id), resend(0), total_resend(0), potential_delay(0), stats(s) {
       stats->generated_packets++;
     };
-    Packet(Packet *p1, bool count = true):  arrival(p1->arrival), flow_id(p1->flow_id), pkt_id(p1->pkt_id), resend(p1->resend), total_resend(p1->total_resend), stats(p1->stats) {
+    Packet(Packet *p1, bool count = true):  arrival(p1->arrival), flow_id(p1->flow_id), pkt_id(p1->pkt_id), resend(p1->resend), total_resend(p1->total_resend), potential_delay(p1->potential_delay), stats(p1->stats) {
       if (count) stats->generated_packets++;
     };
     ~Packet(void) {
@@ -162,6 +163,12 @@ class Packet: public QueuableEntity, public TimeTrack, public ClonableObject {
     }
     unsigned int getTotalResend(void) {
       return total_resend;
+    }
+    unsigned int getPotentialDelay(void) {
+      return potential_delay;
+    }
+    void setPotentialDelay(unsigned int pd) {
+      potential_delay = pd;
     }
     void countResends(void) {
       stats->resend_packets += (resend > 0) ? 1 : 0;

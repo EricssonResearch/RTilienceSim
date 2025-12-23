@@ -1,0 +1,72 @@
+digraph validation_test {
+    deadline="100";
+    
+    // Source node with state type (WARNING: source has state)
+    "Source1" [c="[0.0,1.0]", M="1", state_type="distributed", pfail_during="0.1", precover="0.5", offset="uniform"];
+    
+    // Node with state type but no delays (WARNING: state type but no delays)
+    "Node1" [c="[0.0,1.0]", M="1", state_type="distributed"];
+    
+    // Node with state delays but no state type (ERROR: state delays but no state type)
+    "Node2" [c="[0.0,1.0]", M="1", state_get="5", state_set="3"];
+    
+    // Node with state_cached but no remote state (ERROR: state_cached but no remote state)
+    "Node3" [c="[0.0,1.0]", M="1", state_type="distributed", state_cached="10"];
+    
+    // Node with cache parameters but no state_cached/remote (ERROR: cache params but no cached/remote)
+    "Node4" [c="[0.0,1.0]", M="1", state_get_cache="2", state_ttl="100"];
+    
+    // Node with fail_state but no state type (WARNING: fail_state but no state)
+    "Node5" [c="[0.0,1.0]", M="1", fail_state="1"];
+    
+    // Node with reliability type but n_replicas < 2 (ERROR: reliability but n_replicas < 2)
+    "Node6" [c="[0.0,1.0]", M="1", t="timeout", tout="10"];
+    
+    // Critical node with timeout/deadline (ERROR: critical with timeout/deadline)
+    "Node7" [c="[0.0,1.0]", M="2", t="critical", tout="5"];
+    
+    // Timeout node with partial deadline (ERROR: timeout with partial deadline)
+    "Node8" [c="[0.0,1.0]", M="2", t="timeout", pdl="50"];
+    
+    // C_percent node with invalid tout (ERROR: c_percent invalid tout)
+    "Node9" [c="[0.0,1.0]", M="2", t="c_percent", tout="150"];
+    
+    // C_percent node with partial deadline (ERROR: c_percent with partial deadline)
+    "Node10" [c="[0.0,1.0]", M="2", t="c_percent", tout="50", pdl="30"];
+    
+    // Partial_dl node with timeout (ERROR: partial_dl with timeout)
+    "Node11" [c="[0.0,1.0]", M="2", t="pdeadline", tout="20", pdl="40"];
+    
+    // Partial_dl node without pdl or DAG deadline (ERROR: partial_dl needs pdl and DAG deadline)
+    "Node12" [c="[0.0,1.0]", M="2", t="pdeadline"];
+    
+    // Dynamic node with timeout/pdl (ERROR: dynamic needs DAG deadline, no tout/pdl)
+    "Node13" [c="[0.0,1.0]", M="2", t="dynamic", tout="10"];
+    
+    // Node with lb_type but n_replicas < 2 (WARNING: lb_type but n_replicas < 2)
+    "Node14" [c="[0.0,1.0]", M="1", lb_type="rr"];
+    
+    // Node with recovery but no failure (WARNING: recovery but no failure)
+    "Node15" [c="[0.0,1.0]", M="1", precover="0.8"];
+    
+    // Non-source node with offset_type (WARNING: offset_type but not source)
+    "Node16" [c="[0.0,1.0]", M="1", offset="zero"];
+    
+    // Edges to create the DAG structure
+    "Source1" -> "Node1";
+    "Node1" -> "Node2";
+    "Node2" -> "Node3";
+    "Node3" -> "Node4";
+    "Node4" -> "Node5";
+    "Node5" -> "Node6";
+    "Node6" -> "Node7";
+    "Node7" -> "Node8";
+    "Node8" -> "Node9";
+    "Node9" -> "Node10";
+    "Node10" -> "Node11";
+    "Node11" -> "Node12";
+    "Node12" -> "Node13";
+    "Node13" -> "Node14";
+    "Node14" -> "Node15";
+    "Node15" -> "Node16";
+}

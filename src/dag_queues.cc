@@ -1,4 +1,4 @@
-/* Copyright (c) 2024-2025 Ericsson AB				*/
+/* Copyright (c) 2024-2026 Ericsson AB				*/
 /* Licensed under the MIT License. See LICENSE.txt for details.	*/
 
 #include <iostream>
@@ -58,6 +58,7 @@ extern "C" {
 }
 
 #include "dag_utils.hh"
+#include "dag_validation.hh"
 #include "verbose.hh"
 #include "common.hh"
 #include "sinksplitting.hh"
@@ -346,9 +347,17 @@ int main(int argc, char *argv[])
 
   fname = args_parse(argc, argv);
   d = dag_read(fname);
+  if (!d) {
+    std::cerr << "Could not parse dag file: " << fname << std::endl;
+    exit(EXIT_FAILURE);
+  }
 
   // set per node failure and recovery from cmd line if not specified in dot file
   for (i = 0; i < d->n_nodes; i++) {
+    if (node_inputs(d, i) == 0) {
+      // Don't add failures to sources
+      continue;
+    }
     bool during = d->nodes[i].p_recover_during < 1.0 || (config->global_pheal < 1.0 && config->global_pheal >= 0.0);
     if (!during && d->nodes[i].p_fail_after == 0.0 && config->global_pfail > 0.0 && config->global_pfail <= 1.0) {
       d->nodes[i].p_fail_after = config->global_pfail;
@@ -366,6 +375,12 @@ int main(int argc, char *argv[])
         std::cout << "#WARNING: 0 inter-arrival time is possible... Results will not match with dag-mc!!!\n";
       }
     }
+  }
+
+  if (!validate_dag_config(d, config->state_type, config->conf_get_delay, config->conf_set_delay, 
+                           config->multiserver, config->state_fail)) {
+    std::cerr << "Error: DAG configuration validation failed" << std::endl;
+    exit(EXIT_FAILURE);
   }
 
   dag_display(d);

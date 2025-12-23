@@ -43,19 +43,26 @@
 
 void splitting_DPR(StateSplitting *state, bool autotune) // = false
 {
+
+  
+  // maybe not needed: if state->sink->get_stats()->total_samples > config->splitting_config->max_samples then return
+
   unsigned int start_lvl = 0;
 
   fflush(stdout);
 
   RandomVar U;
 
-  while (state->elp->getSize() > 0) {
-
+  while (state->elp->getSize() > 0) { 
+    
     // end autotuning if enough samples has been gathered
     if (autotune && !(state->sink->get_stats()->total_samples < config->splitting_config->autotune_samples)) {
       break;
     }
 
+    if (config->splitting_config->max_samples > 0 && state->sink->get_stats()->total_samples >= config->splitting_config->max_samples) {
+      break;
+    }
 
     if (verbose_enabled(VerboseModules::splitting)) std::cout << "Starting trajectory with ID " << state->sink->my_id << std::endl;
 
@@ -65,28 +72,76 @@ void splitting_DPR(StateSplitting *state, bool autotune) // = false
       if (autotune && state->sink->get_stats()->total_samples > config->splitting_config->autotune_samples) {
         return false;
       }
+ 
+      if (config->splitting_config->max_samples > 0 && state->sink->get_stats()->total_samples >= config->splitting_config->max_samples) {
+        return false;
+      }
 
-      // calculate importance function based on the average over all queue's IF_value weighted by its normalized execution rate
-      // As suggested in the paper "Eﬃcient Rare Event Simulation Using DPR for Multidimensional Parameter Spaces"
-      unsigned int IF_value = 0;
-      double IF_value_precision = 0.0;
-      unsigned int nbr_of_queueues = 0;
-      IF_ValueReturnType IF_value_tuple;
+      IF_ValueStruct IF_value_struct;
+			unsigned int IF_value = 0;
+			if (config->splitting_config->importance_function == ImportanceFunction::ql_sum) {
+				for (unsigned int i = 0; i < state->q.size(); i++) {
+					if (state->q[i]) {
+						IF_value_struct = state->q[i]->IF_value(config->splitting_config->if_value_agg_method);
+						IF_value += IF_value_struct.queue_size;
+				  }
+				}
 
-      for (unsigned int i = 0; i < state->q.size(); i++) {
-        if (state->q[i]) {
-          IF_value_tuple = state->q[i]->IF_value(config->splitting_config->if_value_type);
-          IF_value_precision += std::get<0>(IF_value_tuple) * state->q[i]->exec_rate;
-          IF_value_precision += std::get<1>(IF_value_tuple) * state->q[i]->exec_rate * config->splitting_config->if_fault_weight;
-          nbr_of_queueues++;
-          // std::cout << "(" << std::get<0>(IF_value_tuple)  << ", " << std::get<1>(IF_value_tuple) << "), ";
+		    IF_value = std::ceil(IF_value * config->splitting_config->if_scale); 
+			} else if (config->splitting_config->importance_function == ImportanceFunction::ql_mean_weighted) {
+        // calculate importance function based on the average over all queue's IF_value weighted by its normalized execution rate
+        // As suggested in the paper "Eﬃcient Rare Event Simulation Using DPR for Multidimensional Parameter Spaces"
+			  unsigned int nbr_of_queues = 0;
+        double IF_value_precision = 0.0;
+
+        for (unsigned int i = 0; i < state->q.size(); i++) {
+          if (state->q[i]) {
+            IF_value_struct = state->q[i]->IF_value(config->splitting_config->if_value_agg_method);
+            IF_value_precision += IF_value_struct.queue_size * state->q[i]->exec_rate;
+            //IF_value_precision += IF_value_struct.fault_count * state->q[i]->exec_rate * config->splitting_config->if_fault_weight;
+            nbr_of_queues++;
+            // std::cout << "(" << std::get<0>(IF_value_tuple)  << ", " << std::get<1>(IF_value_tuple) << "), ";
+          }
         }
-      }
-      // std::cout << std::endl;
-      if (nbr_of_queueues > 0) {
-        IF_value = std::ceil(IF_value_precision * config->splitting_config->if_scale / nbr_of_queueues);
-      }
+        // std::cout << std::endl;
+        if (nbr_of_queues > 0) {
+          IF_value = std::ceil(IF_value_precision * config->splitting_config->if_scale / nbr_of_queues);
+        }
+      } else if (config->splitting_config->importance_function == ImportanceFunction::pot_max) {
 
+        // Find the maximum potential delay amongst the packets, and the current queue length
+        unsigned int current_potential = 0;
+        unsigned int max_potential_delay = 0;
+        for (unsigned int i = 0; i < state->q.size(); i++) {
+          if (state->q[i]) {
+            current_potential += state->q[i]->queue_size();
+            IF_value_struct = state->q[i]->IF_value(config->splitting_config->if_value_agg_method);
+            if (max_potential_delay < IF_value_struct.max_potential) {
+              max_potential_delay = IF_value_struct.max_potential;
+            }
+          }
+        }
+
+        // Add the new potential delay to the newly arrived packet (if the event is an arrival event)
+        // Compare and update the max potential delay as necessary.
+        for (unsigned int i = 0; i < state->sources.size(); i++) {
+          if (state->sources[i] && state->sources[i]->getPreviousSentPacket()) {
+            Packet *prev_packet = state->sources[i]->getPreviousSentPacket();
+            if (prev_packet->getPotentialDelay() == 0) {
+              prev_packet->setPotentialDelay(current_potential);
+
+              if(current_potential > max_potential_delay) {
+                max_potential_delay = current_potential;
+              }
+
+              break; // At most 1 packet is added at each event
+            }
+          }
+        }
+
+        IF_value = max_potential_delay > 0 ? max_potential_delay - 1 : 0;
+
+      }
 
       // all importance function values above our maximum belongs to the final subset
       if (IF_value >= state->sink->nbr_of_subsets) {
@@ -198,9 +253,10 @@ void splitting_DPR(StateSplitting *state, bool autotune) // = false
             }
             StateSplitting *new_state = state_clone(state);
 
-            if (verbose_enabled(VerboseModules::splitting)) std::cout << "Trajectory " << new_state->sink->my_id << " created from " << state->sink->my_id << std::endl;
-
             if (new_state) {
+
+              if (verbose_enabled(VerboseModules::splitting)) std::cout << "Trajectory " << new_state->sink->my_id << " created from " << state->sink->my_id << std::endl;
+              
               // reset counters and captures
               new_state->sink->reset_count();
 
