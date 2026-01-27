@@ -41,11 +41,11 @@ int StateSyncDist::pull(sim_time time, Packet *p, unsigned int puller, int from)
     //     }
     //   }
     // }
-    return get_delay;
+    return get_delay->sample();
   } else {
     if (instances.find(from) != instances.end()) {
       if (instances.find(from)->second.get().read(time, p) == 0) {
-        return get_delay;
+        return get_delay->sample();
       }
     }
   }
@@ -54,48 +54,75 @@ int StateSyncDist::pull(sim_time time, Packet *p, unsigned int puller, int from)
   return -1;
 }
 
+void StateSyncDist::future_write(sim_time time, Packet *p, SynchronizedState *state)
+{
+  StateEvent *write_event;
+  Packet *p1 = new PacketCopy(p);
+  sim_time local_set_time = time + local_set_delay->sample();
+
+  write_event = new StateEvent(local_set_time, p1, 2, 10);
+  write_event->setObject(state);
+  if (event_list->insert(write_event) < 0) {
+    delete write_event;
+  }
+  state->set_future_write(local_set_time, p->getFlowID(), p->getPktID());
+}
+
 int StateSyncDist::push(sim_time time, Packet *p, unsigned int from, int to)
 {
   StateEvent *write_event;
+  sim_time remote_set = remote_set_delay->sample();
+  sim_time forward;
+
+  if (forward_delay != nullptr) {
+    forward = forward_delay->sample();
+  } else {
+    forward = remote_set;
+  }
 
   if (to == -1) {
     for (auto n = instances.begin(); n != instances.end(); n++) {
-      if (n->first != from) {
-        Packet *p1 = new Packet(p);
 
-	print_state("push", time, n->first, p->getFlowID(), p->getPktID(), from, n->second.get().getStateId(), set_delay);
-        write_event = new StateEvent(time + set_delay, p1, 2, 10);  // Write have higher priority (low nbr) then reads
+      if (n->first != from) {
+        Packet *p1 = new PacketCopy(p);
+
+	print_state("push", time, n->first, p->getFlowID(), p->getPktID(), from, n->second.get().getStateId(), remote_set);
+        write_event = new StateEvent(time + remote_set, p1, 2, 10);  // Write have higher priority (low nbr) then reads
         write_event->setObject(&n->second.get());
         if (event_list->insert(write_event) < 0) {
           delete write_event;
 	}
-        n->second.get().set_future_write(time + set_delay, p->getFlowID(), p->getPktID());
+        n->second.get().set_future_write(time + remote_set, p->getFlowID(), p->getPktID());
       }
     }
   } else {
     auto n = instances.find(to);
     if (n != instances.end()) {
-      Packet *p1 = new Packet(p);
+      Packet *p1 = new PacketCopy(p);
 
-      write_event = new StateEvent(time + set_delay, p1, 2, 10);  // Write have higher priority (low nbr) then reads
+      write_event = new StateEvent(time + remote_set, p1, 2, 10);  // Write have higher priority (low nbr) then reads
       write_event->setObject(&n->second.get());
       if (event_list->insert(write_event) < 0) {
         delete write_event;
       }
-      n->second.get().set_future_write(time + set_delay, p->getFlowID(), p->getPktID());
+      n->second.get().set_future_write(time + remote_set, p->getFlowID(), p->getPktID());
     } else {
       // No such instance
       return -1;
     }
   }
 
-  return set_delay;
+  return forward;
 }
 
 
 ClonableObject *StateSyncDist::clone(ObjectCache *cache)
 {
-  StateSyncDist *res = new StateSyncDist(cache->get_eventlist(), get_delay, set_delay);
+  RandomVar *get = CAST(cache->clone(get_delay), RandomVar *);
+  RandomVar *remote_set = CAST(cache->clone(remote_set_delay), RandomVar *);
+  RandomVar *local_set = CAST(cache->clone(local_set_delay), RandomVar *);
+  RandomVar *forward = forward_delay ? CAST(cache->clone(forward_delay), RandomVar *) : nullptr;
+  StateSyncDist *res = new StateSyncDist(cache->get_eventlist(), get, remote_set, local_set, forward);
 
   cache->insert(this, res);
   res->flow_last_pkt_id = flow_last_pkt_id;
@@ -252,7 +279,11 @@ int SynchronizedState::getState(sim_time time, Packet *p, SimObject *e)
         if (last_pkt_id + 1 == p->getPktID() || last_pkt_id == p->getPktID()) {
           delay = statesync->pull(time, p, state_id, -1);
 	} else {
-          delay = -1;
+          if (n != future_writes.end() && n->second.second + 1 == p->getPktID()) {
+            delay = n->second.first - time;
+          } else {
+            delay = -1;
+          }
 	} 
       } else if (local_search->second + 1 == p->getPktID() || local_search->second == p->getPktID()) {
         /* We have an OK local state */
@@ -298,7 +329,8 @@ int SynchronizedState::setState(sim_time time, Packet *p, SimObject *e)
   unsigned int delay;
   p->setSetStateTime(time);
   // assert(set_event == nullptr); // Why would this be null, we don't have anything that set it to null???
-  write(time, p);
+  statesync->future_write(time, p, this);
+  statesync->set_last_seen_packet(p);
 
   print_state("setState", time, state_id, p->getFlowID(), p->getPktID(), statesync->get_last_seen_packet(p));
   // We do not know who to push to, just broadcast a push to everyone (-1)

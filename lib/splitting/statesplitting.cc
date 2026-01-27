@@ -67,6 +67,8 @@ StateSplitting *state_clone(StateSplitting *s)
     new_state->joins.push_back(CAST(new_state->elp->cache->get_clone(j), Join *));
   }
 
+  new_state->paths = s->paths;
+
   return new_state;
 };
 

@@ -21,7 +21,7 @@ run_regtest() {
 }
 
 echo Optimized build
-CPPFLAGS="-DNDEBUG -DUNSAFE_CAST" CXXFLAGS="-O3" build 
+CPPFLAGS="-DNDEBUG -DUNSAFE_CAST" CXXFLAGS="-O3 $F" CFLAGS="$F" build
 
 echo Running the optimized build
 run_regtest
@@ -30,7 +30,7 @@ optimized_time=${regtest_time}
 
 
 echo Standard build
-build
+CXXFLAGS="$F" CFLAGS="$F" build
 
 echo Running the standard build
 run_regtest
@@ -39,7 +39,7 @@ standard_time=${regtest_time}
 
 
 echo Debug build
-CFLAGS=-fsanitize=address CXXFLAGS=-fsanitize=address LDFLAGS=-fsanitize=address build 
+CFLAGS="$F -fsanitize=address" CXXFLAGS="$F -fsanitize=address" LDFLAGS="-fsanitize=address" build
 
 echo Running the debug build
 run_regtest

@@ -18,7 +18,7 @@ SIM_OBJS=accountableentity.o eventlist.o periodicevent.o clonableobject.o stat.o
      detvar.o limitstat.o randomvar.o uniformvar.o          \
      log.o distribution.o normalvar.o sporadicevent.o waitobject.o
 SIM_OBJS+=t_student.o rand1.o
-QUEUE_OBJS+=join.o packetqueue.o queue.o replicatedqueue.o failingqueue.o failingqueue1.o failingqueue2.o failingqueue3.o source.o sink.o split.o packet.o multiserverqueue.o balancedqueues.o flows.o failingmultiserverqueue.o
+QUEUE_OBJS+=join.o packetqueue.o queue.o replicatedqueue.o failingqueue.o failingqueue1.o failingqueue2.o failingqueue3.o source.o sink.o split.o link.o packet.o multiserverqueue.o balancedqueues.o flows.o failingmultiserverqueue.o
 QUEUE_OBJS+=statefulqueue.o dummystate.o diststate.o synchronizedstate.o remotestate.o
 QUEUE_OBJS+=statefulqueue_splitting.o failingqueue_splitting.o balancedqueues_splitting.o queue_splitting.o 
 QUEUE_OBJS+=printstate.o common.o

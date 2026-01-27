@@ -18,9 +18,8 @@ class FailingQueue1: public Queue {
       if (v) {
         Queue::arrival(time, p);
       } else {
-        p->setFailTime(time);
         p->addReason("Fail before processing");
-        p->fail();
+        p->fail(time);
       }
     };
     virtual ~FailingQueue1() {

@@ -11,6 +11,7 @@ struct StateSplitting {
   std::vector<StateSync *> statesyncs;
   std::vector<Source *> sources;
   std::vector<Join *> joins;
+  std::vector<std::vector<unsigned int>> paths;
 };
 
 StateSplitting *state_clone(StateSplitting *s);

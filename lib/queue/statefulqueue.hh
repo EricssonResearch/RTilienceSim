@@ -70,9 +70,8 @@ class StatefulExecutor: public SimObject, public Executor {
 
       if (delay < 0) {
         queue->discard(time);
-        p->setDropTime(time);
         p->addReason("get state failed");
-        p->drop();
+        p->drop(time);
       }
     }
     virtual void fail_status(sim_time time, int status, Packet *p) {

@@ -30,7 +30,6 @@ bool Join::internal_arrival(JoinIn *in, sim_time time, Packet *p)
   if (arrived) {
     for (i = 0; i < size; i++) {
       if (in != inputs[i]) {
-        p->setJoinTime(time);
         inputs[i]->clean(p);
       }
     }

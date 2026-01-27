@@ -95,7 +95,7 @@
 #% 1645 0.000275544389 0.999423115578
 #% 1265 0.000211892797 0.999211222781
 #Stats:
-#Generated Packets:     912120
+#Generated Packets:      86531
 #Dropped   Packets:       6990 /Routed= 0.062271714922
 #Failed    Packets:      16398 /Routed= 0.146084632517
 #Resend    Packets:      56125 /Routed= 0.500000000000

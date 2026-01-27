@@ -72,7 +72,7 @@ void splitting_DPR(StateSplitting *state, bool autotune) // = false
       if (autotune && state->sink->get_stats()->total_samples > config->splitting_config->autotune_samples) {
         return false;
       }
- 
+
       if (config->splitting_config->max_samples > 0 && state->sink->get_stats()->total_samples >= config->splitting_config->max_samples) {
         return false;
       }
@@ -80,14 +80,15 @@ void splitting_DPR(StateSplitting *state, bool autotune) // = false
       IF_ValueStruct IF_value_struct;
 			unsigned int IF_value = 0;
 			if (config->splitting_config->importance_function == ImportanceFunction::ql_sum) {
+        double IF_value_precision = 0.0;
 				for (unsigned int i = 0; i < state->q.size(); i++) {
 					if (state->q[i]) {
 						IF_value_struct = state->q[i]->IF_value(config->splitting_config->if_value_agg_method);
-						IF_value += IF_value_struct.queue_size;
+            IF_value_precision += IF_value_struct.queue_size;
 				  }
 				}
 
-		    IF_value = std::ceil(IF_value * config->splitting_config->if_scale); 
+		    IF_value = static_cast<unsigned int>(std::lround(IF_value_precision * config->splitting_config->if_scale));
 			} else if (config->splitting_config->importance_function == ImportanceFunction::ql_mean_weighted) {
         // calculate importance function based on the average over all queue's IF_value weighted by its normalized execution rate
         // As suggested in the paper "Eﬃcient Rare Event Simulation Using DPR for Multidimensional Parameter Spaces"
@@ -105,30 +106,54 @@ void splitting_DPR(StateSplitting *state, bool autotune) // = false
         }
         // std::cout << std::endl;
         if (nbr_of_queues > 0) {
-          IF_value = std::ceil(IF_value_precision * config->splitting_config->if_scale / nbr_of_queues);
+          IF_value = static_cast<unsigned int>(std::lround(IF_value_precision * config->splitting_config->if_scale / nbr_of_queues));
         }
       } else if (config->splitting_config->importance_function == ImportanceFunction::pot_max) {
+
 
         // Find the maximum potential delay amongst the packets, and the current queue length
         unsigned int current_potential = 0;
         unsigned int max_potential_delay = 0;
+        std::vector<double> node_delays(state->q.size(), 0.0);
+
+        double min_exec_rate = INFINITY;
+
         for (unsigned int i = 0; i < state->q.size(); i++) {
           if (state->q[i]) {
-            current_potential += state->q[i]->queue_size();
+
+
             IF_value_struct = state->q[i]->IF_value(config->splitting_config->if_value_agg_method);
+            node_delays[i] = IF_value_struct.queue_size * state->q[i]->exec_rate;
+
+            if (state->q[i]->exec_rate < min_exec_rate) {
+              min_exec_rate = state->q[i]->exec_rate;
+            }
+
             if (max_potential_delay < IF_value_struct.max_potential) {
               max_potential_delay = IF_value_struct.max_potential;
             }
           }
         }
 
-        // Add the new potential delay to the newly arrived packet (if the event is an arrival event)
+        std::vector<double> path_delays(state->paths.size(), 0);
+        for (unsigned int i = 0; i < state->paths.size(); i++ ) {
+          for (unsigned int j = 0; j < state->paths[i].size(); j++) {
+            path_delays[i] += node_delays[state->paths[i][j]] / min_exec_rate; // normalize based on the fastest queue
+          }
+
+          if (path_delays[i] > current_potential) {
+            current_potential = static_cast<unsigned int>(std::lround(path_delays[i]));
+          }
+        }
+
+        // Update any newly arrived packets with the current_potential
         // Compare and update the max potential delay as necessary.
         for (unsigned int i = 0; i < state->sources.size(); i++) {
-          if (state->sources[i] && state->sources[i]->getPreviousSentPacket()) {
+          if (state->sources[i] && !state->sources[i]->getPreviousPacketUpdated()) {
             Packet *prev_packet = state->sources[i]->getPreviousSentPacket();
             if (prev_packet->getPotentialDelay() == 0) {
               prev_packet->setPotentialDelay(current_potential);
+              state->sources[i]->setPreviousPacketUpdated();
 
               if(current_potential > max_potential_delay) {
                 max_potential_delay = current_potential;
@@ -139,7 +164,7 @@ void splitting_DPR(StateSplitting *state, bool autotune) // = false
           }
         }
 
-        IF_value = max_potential_delay > 0 ? max_potential_delay - 1 : 0;
+        IF_value = max_potential_delay > 0 ? static_cast<unsigned int>(std::lround((max_potential_delay - 1)*config->splitting_config->if_scale)) : 0;
 
       }
 
@@ -256,7 +281,10 @@ void splitting_DPR(StateSplitting *state, bool autotune) // = false
             if (new_state) {
 
               if (verbose_enabled(VerboseModules::splitting)) std::cout << "Trajectory " << new_state->sink->my_id << " created from " << state->sink->my_id << std::endl;
-              
+              if (Packet::trace_enabled) {
+                Packet::tf << "!! S B " << state->sink->my_id << " " << new_state->sink->my_id << std::endl;
+              }
+
               // reset counters and captures
               new_state->sink->reset_count();
 
@@ -274,6 +302,9 @@ void splitting_DPR(StateSplitting *state, bool autotune) // = false
                 }
               }
               splitting_DPR(new_state, autotune);		// ??? CHECK
+              if (Packet::trace_enabled) {
+                Packet::tf << "!! S E " << state->sink->my_id << " " << new_state->sink->my_id << std::endl;
+              }
               state_delete(new_state);
             }
           }
@@ -322,16 +353,49 @@ void DPR_reordering(StateSplitting *state) {
   state->current_lvl = state->sink->reorder_old2new[state->current_lvl];
 }
 
-// This function implements the iterative method described in Akyamac 1999. In short terms, we start with unit splitting factors (mu = 1)
-// and run our DPR-based splitting method for a few samples. With the results mu is updated based on the estimated probability that the
-// corresponding subset is visited. This is then repeated for a few iterations, and will lead to splitting factors that yields probabilities
-// of roughly of the same magnitude for visiting each subset at steady-state.
+// Apply kernel smoothing to a vector. Kernel should be symmetric and sum to 1.
+std::vector<double> apply_kernel_smoothing(const std::vector<double>& data, const std::vector<double>& kernel) {
+  unsigned int N = data.size();
+  unsigned int k = kernel.size();
+  unsigned int radius = k / 2;
+  std::vector<double> smoothed(N);
+ 
+  for (unsigned int i = 0; i < N; i++) {
+    double sum = 0.0;
+    double weight_sum = 0.0;
+    for (unsigned int j = 0; j < k; j++) {
+      int idx = i + j - radius;
+      if (idx >= 0 && idx < (int)N) {
+        sum += kernel[j] * data[idx];
+        weight_sum += kernel[j];
+      }
+    }
+    smoothed[i] = sum / weight_sum;
+  }
+  return smoothed;
+}
+
+// This function implements the iterative method described in Akyamac 1999, with some improvements.
+// In short terms, we start with unit splitting factors (mu = 1) and run our DPR-based splitting method
+// for a few samples. With the results mu is updated based on the estimated probability that the
+// corresponding subset is visited. This is then repeated for a few iterations, and will lead to
+// splitting factors that yields probabilities of roughly of the same magnitude for visiting each subset
+// at steady-state.
 SplittingAutotuneStatistics* DPR_autotune_iterative(StateSplitting *state) {
 
   SplittingAutotuneStatistics *autotune_stats = new SplittingAutotuneStatistics();
 
   const unsigned int N = config->splitting_config->autotune_max_subsets;
   const unsigned int hmin = config->splitting_config->autotune_samples * config->splitting_config->autotune_hmin_frac;
+
+  // Drop-off factor for exponential temporal smoothing, 1.0 - no smoothing, -> 0.0 - maximal smoothing
+  const double a = config->splitting_config->autotune_temporal_smoothing_alpha;
+
+  // Kernel for spatial smoothing, should have odd number of elements and sum to 1.
+  //const std::vector<double> kernel = {0.25, 0.5, 0.25};
+  //const std::vector<double> kernel = {0.06, 0.24, 0.4, 0.24, 0.06};
+  //const std::vector<double> kernel = {0.2, 0.2, 0.2, 0.2, 0.2};
+  const std::vector<double> kernel = config->splitting_config->autotune_spatial_smoothing_kernel;
 
   // Allow an intial mu vector from config file, otherwise 1.0 vector (set when reading config)
   autotune_stats->mu_itrs.push_back(config->splitting_config->mu);
@@ -340,8 +404,12 @@ SplittingAutotuneStatistics* DPR_autotune_iterative(StateSplitting *state) {
 
   std::vector<unsigned int> occs;
   std::vector<double> probs;
-  std::vector<double> probs_weighted;
+  std::vector<double> occs_baseline;
+  std::vector<double> occs_baseline_filtered(N, 0.0);
+  std::vector<double> probs_baseline;
   std::vector<double> mu;
+  std::vector<double> mu_old;
+  std::vector<bool> visited(N, false);
 
   for (unsigned int i = 0; i < config->splitting_config->autotune_max_itrs; i++) {
 
@@ -352,50 +420,83 @@ SplittingAutotuneStatistics* DPR_autotune_iterative(StateSplitting *state) {
     splitting_DPR(base_state, true);
 
     occs = std::vector<unsigned int>(N, 0);
+    occs_baseline = std::vector<double>(N, 0.0);
     probs = std::vector<double>(N, 0.0);
-    probs_weighted = std::vector<double>(N, 0.0);
+    probs_baseline = std::vector<double>(N, 0.0);
     mu = std::vector<double>(N, 0.0);
 
     unsigned int occs_sum = 0;
-    double probs_weighted_sum = 0.0;
     unsigned int max_subset_occs = 0;
     for (unsigned int j = 0; j < N; j++) {
       if (base_state->sink->get_stats()->total_IF_values.count(j) > 0) {
         occs[j] = base_state->sink->get_stats()->total_IF_values[j];
-        probs_weighted[j] = occs[j] / config->splitting_config->mu[j];
-
         occs_sum += occs[j];
-        probs_weighted_sum += probs_weighted[j];
-        // Find highest subset that have enough samples
+        occs_baseline[j] = occs[j] / config->splitting_config->mu[j];
+
+        // temporal smoothing
+        if (i > 0) {
+          occs_baseline_filtered[j] = a * occs_baseline[j] + (1-a) * occs_baseline_filtered[j];
+        } else {
+          occs_baseline_filtered[j] = occs_baseline[j];
+        }
+
         if (occs[j] >= hmin) {
           max_subset_occs = j;
         }
       }
+
+    }
+
+    // Spatial smoothing
+    occs_baseline_filtered = apply_kernel_smoothing(occs_baseline_filtered, kernel);
+
+    double occs_baseline_sum = 0.0;
+    for (unsigned int j = 0; j < N; j++ ) {
+      occs_baseline_sum += occs_baseline_filtered[j];
     }
 
     for (unsigned int j = 0; j < N; j++) {
       probs[j] = (double) occs[j] / occs_sum;
-      probs_weighted[j] /= (probs_weighted_sum * max_subset_occs / N); // only share probability ratio up to the highest visited subset 
+      probs_baseline[j] = occs_baseline_filtered[j] / occs_baseline_sum;
     }
 
+    // Calculate closest neighbour that has enough samples
     double pmin = 1.0;
+    std::vector<int> nearest(N, -1);
     for (unsigned int j = 0; j < N; j++) {
-      if (occs[j] >= hmin && probs_weighted[j] < pmin) {
-        pmin = probs_weighted[j];
+      if (occs[j] >= hmin) {
+        nearest[j] = j;
+
+        if (probs_baseline[j] < pmin) {
+          pmin = probs_baseline[j];
+        }
+      } else {
+        nearest[j] = (j > 0) ? nearest[j-1] : -1;
+      }
+    }
+    for (int j = N - 2; j >= 0; j--) {
+      if (occs[j] < hmin && nearest[j+1] >= 0) {
+        if (nearest[j] < 0 || (nearest[j+1] - j) < (j - nearest[j])) {
+          nearest[j] = nearest[j+1];
+        }
       }
     }
 
-    double mu_min = 1 / pmin;
+    double mu_min = INFINITY;
     for (unsigned int j = 0; j < N; j++) {
-      if (occs[j] >= hmin && j <= max_subset_occs) {
-        mu[j] = 1 / probs_weighted[j];
-      } else {
-        if (mu[j] < config->splitting_config->mu[j] || j > max_subset_occs) {
-          // Do not allow mu to go below current if not enough samples
-          mu[j] = config->splitting_config->mu[j];
+      if (occs[j] >= hmin) {
+        mu[j] = 1 / probs_baseline[j];
+        visited[j] = true;
+      } else if (visited[j]) {
+        if (j <= max_subset_occs) {
+          mu[j] = 1 / probs_baseline[nearest[j]];
         } else {
-          mu[j] = 1 / pmin;
+          // Ensures that large mu values are not decreasing when too few samples obtained
+          mu[j] = (1 / pmin) > mu_old[j] ? 1/pmin : mu_old[j];
         }
+      } else {
+        // set to largest estimated value this iteration
+        mu[j] = 1 / pmin;
       }
 
       if (mu_min > mu[j]){
@@ -403,19 +504,24 @@ SplittingAutotuneStatistics* DPR_autotune_iterative(StateSplitting *state) {
       }
     }
 
+    mu_old = std::vector<double>(mu);
+
     for (unsigned int j = 0; j < N; j++) {
-      mu[j] /= mu_min;
+       mu[j] /= mu_min;
     }
 
     std::cout << "\tIteration " << i+1 << " complete" << std::endl;
 
-    state_delete(base_state);
-
     autotune_stats->mu_itrs.push_back(mu);
     autotune_stats->occs.push_back(occs);
     autotune_stats->probs.push_back(probs);
-    autotune_stats->probs_weighted.push_back(probs_weighted);
+    autotune_stats->occs_baseline.push_back(occs_baseline);
+    autotune_stats->probs_baseline.push_back(probs_baseline);
+    autotune_stats->extra.push_back(occs_baseline_filtered);
+    autotune_stats->rt_per_lvl.push_back(std::map<unsigned int, std::vector<unsigned int>>(base_state->sink->get_stats()->rt_per_lvl));
     config->splitting_config->mu = autotune_stats->mu_itrs.back();
+
+    state_delete(base_state);
 
     std::cout << "Autotune mu[" << config->splitting_config->mu.size() << "]: ";
     double prev = 1.0;
@@ -426,10 +532,10 @@ SplittingAutotuneStatistics* DPR_autotune_iterative(StateSplitting *state) {
     std::cout << std::endl;
 
 
-    // if (occs[N-1] > hmin) {
-    //   std::cout << "\tReached early stop " << occs[N-1] << " > " << hmin << std::endl;
-    //   return autotune_stats;
-    // }
+    if (config->splitting_config->autotune_break_early && occs[N-1] > hmin) {
+       std::cout << "\tReached early stop " << occs[N-1] << " > " << hmin << std::endl;
+       return autotune_stats;
+    }
   }
   std::cout << "\tReached max iterations" << std::endl;
   return autotune_stats;
@@ -459,7 +565,7 @@ SplittingAutotuneStatistics* DPR_autotune_iterative_geometric(StateSplitting *st
   double mu_scale = 0.0;
   double step_factor = 0.2; // +/- 20%
   bool direction = true; // true: increase, false: decrease
-  bool scaling = true; // true: scale, false: do not scale
+  bool scaling = false; // true: scale, false: do not scale
   unsigned int samples = config->splitting_config->autotune_samples;
 
   for (unsigned int i = 0; i < config->splitting_config->autotune_max_itrs; i++) {
@@ -497,7 +603,7 @@ SplittingAutotuneStatistics* DPR_autotune_iterative_geometric(StateSplitting *st
     }
     std::cout << std::endl;
 
-    // Lower the step factor when the mu update jumps over and i.e. change direction 
+    // Lower the step factor when the mu update jumps over and i.e. change direction
     if (prob_center > 0.5) {
       if (direction) {
         step_factor *= 0.75;
@@ -546,14 +652,15 @@ SplittingAutotuneStatistics* DPR_autotune_iterative_geometric(StateSplitting *st
     std::cout << "\tIteration " << i+1 << " complete," << "IF scale: " << config->splitting_config->if_scale << ", mu " << mu[1] / mu[0] 
               << ", step " << prob_center << ", max subset " << max_subset_occs << std::endl;
 
-    state_delete(base_state);
-
     autotune_stats->mu_itrs.push_back(mu);
     autotune_stats->occs.push_back(occs);
     autotune_stats->probs.push_back(probs);
-    autotune_stats->probs_weighted.push_back(std::vector<double>(N, 0.0));
+    autotune_stats->rt_per_lvl.push_back(std::map<unsigned int, std::vector<unsigned int>>(base_state->sink->get_stats()->rt_per_lvl));
+    //autotune_stats->probs_.push_back(std::vector<double>(N, 0.0));
     config->splitting_config->mu = autotune_stats->mu_itrs.back();
 
+    state_delete(base_state);
+    
     // std::cout << "Autotune mu[" << config->splitting_config->mu.size() << "]: ";
     // double prev = 1.0;
     // for (unsigned int i = 0; i < config->splitting_config->mu.size(); i++) {
@@ -561,6 +668,11 @@ SplittingAutotuneStatistics* DPR_autotune_iterative_geometric(StateSplitting *st
     //   prev = config->splitting_config->mu[i];
     // }
     // std::cout << std::endl;
+
+    if (config->splitting_config->autotune_break_early && occs[N-1] > hmin) {
+       std::cout << "\tReached early stop " << occs[N-1] << " > " << hmin << std::endl;
+       return autotune_stats;
+    }
   }
   std::cout << "\tReached max iterations" << std::endl;
   return autotune_stats;

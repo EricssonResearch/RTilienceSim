@@ -23,9 +23,8 @@ class FailingQueue3: public Queue {
         assert(served);
         executor->fail_status(time, QUEUE_STATUS_TRANSIENT, served);  // served only borrowed during call
         fail_time += time - start_time;
-        served->setFailTime(time);
         served->addReason("Fail after processing");
-        served->fail();
+        served->fail(time);
         served = CAST(q.popFirst(), Packet *);
         end = nullptr;
         if (served) {

@@ -335,6 +335,56 @@ void test_sinksplitting_level_setting() {
     sink.set_current_lvl(2);
 }
 
+void test_sinksplitting_calculate_stats_with_autotune() {
+    config->splitting_config->splitting_method = SplittingMethod::DPR;
+    config->splitting_config->mu = {1.0, 2.0, 4.0};
+    config->splitting_config->autotune_include_data = true;
+    
+    SinkSplitting sink(12, 10000);
+    sink.initialize_stats();
+    
+    SplittingRunStatistics *stats = sink.get_stats();
+    stats->autotune_stats = new SplittingAutotuneStatistics();
+    stats->autotune_stats->mu_itrs.push_back({1.0, 2.0, 4.0});
+    stats->autotune_stats->occs.push_back({10, 5, 2});
+    
+    std::map<unsigned int, std::vector<unsigned int>> at_rt_per_lvl;
+    at_rt_per_lvl[150] = {8, 4, 2};
+    at_rt_per_lvl[300] = {6, 3, 1};
+    at_rt_per_lvl[450] = {4, 2, 1};
+    stats->autotune_stats->rt_per_lvl.push_back(at_rt_per_lvl);
+    
+    SinkSplittingTest::addRtPerLvl(sink, 150, 0, 8);
+    SinkSplittingTest::addRtPerLvl(sink, 150, 1, 4);
+    SinkSplittingTest::addRtPerLvl(sink, 300, 1, 2);
+    SinkSplittingTest::addRtPerLvl(sink, 300, 2, 1);
+    SinkSplittingTest::addRtPerLvl(sink, 450, 0, 6);
+    SinkSplittingTest::addRtPerLvl(sink, 450, 2, 2);
+    
+    SinkSplittingTest::callCalculateStats(sink);
+    
+    TEST_ASSERT(stats->data_points.size() == 3);
+    TEST_ASSERT(stats->data_points[0] == 150);
+    TEST_ASSERT(stats->data_points[1] == 300);
+    TEST_ASSERT(stats->data_points[2] == 450);
+    
+    double weight_150 = (8+8)/1.0 + (4+4)/2.0 + 2/4.0;
+    double weight_300 = 6/1.0 + (2+3)/2.0 + (1+1)/4.0;
+    double weight_450 = (6+4)/1.0 + 2/2.0 + (2+1)/4.0;
+    double total_weight = weight_150 + weight_300 + weight_450;
+    
+    TEST_ASSERT(abs(stats->cdf_values[0] - weight_150/total_weight) < 1e-5);
+    TEST_ASSERT(abs(stats->cdf_values[1] - (weight_150+weight_300)/total_weight) < 1e-5);
+    TEST_ASSERT(stats->cdf_values[2] == 1.0);
+    
+    double pmf_sum = 0.0;
+    for (double pmf : stats->pmf_values) pmf_sum += pmf;
+    TEST_ASSERT(abs(pmf_sum - 1.0) < 1e-10);
+    
+    delete stats->autotune_stats;
+    config->splitting_config->autotune_include_data = false;
+}
+
 int main() {
     std::cout << "Running SinkSplitting tests..." << std::endl;
     int failed_tests = 0;
@@ -350,6 +400,7 @@ int main() {
     RUN_TEST(test_sinksplitting_calculate_stats_dpr, failed_tests);
     RUN_TEST(test_sinksplitting_clone, failed_tests);
     RUN_TEST(test_sinksplitting_level_setting, failed_tests);
+    RUN_TEST(test_sinksplitting_calculate_stats_with_autotune, failed_tests);
 
     
     if (failed_tests == 0) {

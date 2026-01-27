@@ -167,13 +167,25 @@ if_value_agg_method=sum
     std::string config_content2 = R"(
 splitting_method=DPR
 splitting_factors=[1.0,2.0]
+if_value_agg_method=mean
+)";
+    
+    create_test_config_file("test_if_sum.cfg", config_content2);
+    SplittingConf* conf2 = read_splitting_config("test_if_sum.cfg", true);
+    TEST_ASSERT(conf2->if_value_agg_method == IF_ValueAggregationMethod::mean);
+    delete conf2;
+    std::filesystem::remove("test_if_sum.cfg");
+    
+    std::string config_content3 = R"(
+splitting_method=DPR
+splitting_factors=[1.0,2.0]
 if_value_agg_method=min_mean
 )";
     
-    create_test_config_file("test_if_min_mean.cfg", config_content2);
-    SplittingConf* conf2 = read_splitting_config("test_if_min_mean.cfg", true);
-    TEST_ASSERT(conf2->if_value_agg_method == IF_ValueAggregationMethod::min_mean);
-    delete conf2;
+    create_test_config_file("test_if_min_mean.cfg", config_content3);
+    SplittingConf* conf3 = read_splitting_config("test_if_min_mean.cfg", true);
+    TEST_ASSERT(conf3->if_value_agg_method == IF_ValueAggregationMethod::min_mean);
+    delete conf3;
     std::filesystem::remove("test_if_min_mean.cfg");
 }
 
@@ -279,6 +291,95 @@ max_samples=5000
     std::filesystem::remove("test_max_samples.cfg");
 }
 
+void test_autotune_method_geometric() {
+    std::string config_content = R"(
+splitting_method=DPR
+autotune=true
+autotune_method=geometric
+)";
+    
+    create_test_config_file("test_autotune_geometric.cfg", config_content);
+    SplittingConf* conf = read_splitting_config("test_autotune_geometric.cfg", true);
+    TEST_ASSERT(conf->autotune_method == AutotuneMethod::geometric);
+    delete conf;
+    std::filesystem::remove("test_autotune_geometric.cfg");
+}
+
+void test_autotune_method_unconstrained() {
+    std::string config_content = R"(
+splitting_method=DPR
+autotune=true
+autotune_method=unconstrained
+)";
+    
+    create_test_config_file("test_autotune_unconstrained.cfg", config_content);
+    SplittingConf* conf = read_splitting_config("test_autotune_unconstrained.cfg", true);
+    TEST_ASSERT(conf->autotune_method == AutotuneMethod::unconstrained);
+    delete conf;
+    std::filesystem::remove("test_autotune_unconstrained.cfg");
+}
+
+void test_autotune_include_data() {
+    std::string config_content = R"(
+splitting_method=DPR
+autotune=true
+autotune_include_data=true
+)";
+    
+    create_test_config_file("test_autotune_include.cfg", config_content);
+    SplittingConf* conf = read_splitting_config("test_autotune_include.cfg", true);
+    TEST_ASSERT(conf->autotune_include_data == true);
+    delete conf;
+    std::filesystem::remove("test_autotune_include.cfg");
+}
+
+void test_autotune_break_early() {
+    std::string config_content = R"(
+splitting_method=DPR
+autotune=true
+autotune_break_early=false
+)";
+    
+    create_test_config_file("test_autotune_break.cfg", config_content);
+    SplittingConf* conf = read_splitting_config("test_autotune_break.cfg", true);
+    TEST_ASSERT(conf->autotune_break_early == false);
+    delete conf;
+    std::filesystem::remove("test_autotune_break.cfg");
+}
+
+void test_autotune_spatial_smoothing_kernel() {
+    std::string config_content = R"(
+splitting_method=DPR
+autotune=true
+autotune_method=unconstrained
+autotune_spatial_smoothing_kernel=[0.25,0.5,0.25]
+)";
+    
+    create_test_config_file("test_spatial_smooth.cfg", config_content);
+    SplittingConf* conf = read_splitting_config("test_spatial_smooth.cfg", true);
+    TEST_ASSERT(conf->autotune_spatial_smoothing_kernel.size() == 3);
+    TEST_ASSERT(conf->autotune_spatial_smoothing_kernel[0] == 0.25);
+    TEST_ASSERT(conf->autotune_spatial_smoothing_kernel[1] == 0.5);
+    TEST_ASSERT(conf->autotune_spatial_smoothing_kernel[2] == 0.25);
+    delete conf;
+    std::filesystem::remove("test_spatial_smooth.cfg");
+}
+
+void test_autotune_temporal_smoothing_alpha() {
+    std::string config_content = R"(
+splitting_method=DPR
+autotune=true
+autotune_method=unconstrained
+autotune_temporal_smoothing_alpha=0.8
+)";
+    
+    create_test_config_file("test_temporal_smooth.cfg", config_content);
+    SplittingConf* conf = read_splitting_config("test_temporal_smooth.cfg", true);
+    TEST_ASSERT(conf->autotune_temporal_smoothing_alpha == 0.8);
+    delete conf;
+    std::filesystem::remove("test_temporal_smooth.cfg");
+}
+
 int main() {
     std::cout << "Running splitting config tests..." << std::endl;
     int failed_tests = 0;
@@ -294,6 +395,12 @@ int main() {
     RUN_TEST(test_importance_function_ql_mean_weighted, failed_tests);
     RUN_TEST(test_importance_function_pot_max, failed_tests);
     RUN_TEST(test_max_samples, failed_tests);
+    RUN_TEST(test_autotune_method_geometric, failed_tests);
+    RUN_TEST(test_autotune_method_unconstrained, failed_tests);
+    RUN_TEST(test_autotune_include_data, failed_tests);
+    RUN_TEST(test_autotune_break_early, failed_tests);
+    RUN_TEST(test_autotune_spatial_smoothing_kernel, failed_tests);
+    RUN_TEST(test_autotune_temporal_smoothing_alpha, failed_tests);
     
     if (failed_tests == 0) {
         std::cout << "\n✓ All splitting config tests passed!" << std::endl;

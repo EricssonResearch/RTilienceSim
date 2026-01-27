@@ -35,11 +35,13 @@ struct node {
   const char *lb_type;
   unsigned char type;
   unsigned int state_type;
-  unsigned int state_get_time;
-  unsigned int state_set_time;
+  double state_get_time_pmf[PMF_SIZE];
+  double state_set_time_pmf[PMF_SIZE];
+  double forward_time_pmf[PMF_SIZE];
+  int forward_time_pmf_present;
   unsigned int state_cached;
-  unsigned int state_get_cache_time;
-  unsigned int state_set_cache_time;
+  double state_get_cache_time_pmf[PMF_SIZE];
+  double state_set_local_time_pmf[PMF_SIZE];
   unsigned int state_ttl;
   unsigned int state_miss_rate;
   bool state_warmed;

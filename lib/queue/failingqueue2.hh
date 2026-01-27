@@ -31,9 +31,8 @@ class FailingQueue2: public Queue {
       if (working) {
         Queue::arrival(time, p);
       } else {
-        p->setFailTime(time);
         p->addReason("Fail before processing not working");
-        p->fail();
+        p->fail(time);
       }
     };
     virtual void action(sim_time time, Event *e) {
@@ -56,9 +55,8 @@ class FailingQueue2: public Queue {
           eventlist->remove(end);
           delete end;
           executor->fail_status(time, QUEUE_STATUS_FAILED, served);  // served only borrowed during call
-          served->setFailTime(time);
           served->addReason("Fail during processing not working");
-          served->fail();
+          served->fail(time);
           end = nullptr;
           served = nullptr;
           active_time += time - start_time;
@@ -74,10 +72,9 @@ class FailingQueue2: public Queue {
         p = CAST(q.popFirst(), Packet *);
         while (p) {
           executor->fail_status(time, QUEUE_STATUS_FAILED, p);
-          p->setFailTime(time);
           p->setQueueTime(time);
           p->addReason("Fail during queueing not working");
-          p->fail();
+          p->fail(time);
           size--;
           p = CAST(q.popFirst(), Packet *);
         }
@@ -102,9 +99,8 @@ class FailingQueue2: public Queue {
         Queue::dispatch(time);
       } else {
         remaining_et = 0;
-        served->setFailTime(time);
         served->addReason("Fail justbefore processing not working");
-        served->fail();
+        served->fail(time);
         served = nullptr;
         block_time = 0;		// CHECKME!!!
 	// Potential issue, here: the queue has an arrival at time t; between serve (wakeup) and dispatch, the queue fails, but then the queue heals before dispatch... When dispatch arrives, we enter the other path ("working" is true again), even if we should enter this one

@@ -31,7 +31,6 @@ void Collector::arrival(sim_time time, Packet *p)
   }
   if (p->getPktID() > last) {
     last_pkt[p->getFlowID()] = p->getPktID();
-    p->clearResend();
     next_node->arrival(time, p);
   } else {
     delete p;
@@ -55,12 +54,10 @@ void Collector1::arrival(sim_time time, Packet *p)
   if (i != missing.end() && i->second.find(p->getPktID()) != i->second.end()) {
     unsigned int id = p->getPktID();
 
-    p->clearResend();
     next_node->arrival(time, p);
     i->second.erase(id);
   } else {
-    p->setDedupTime(time);
-    delete p;
+    p->dedup(time);
   }
 }
 
@@ -90,7 +87,6 @@ void Collector2::arrival(sim_time time, Packet *p)
 
   received[ring_position] = std::pair<int, unsigned long long int>(p->getFlowID(), p->getPktID());
   ring_position = (ring_position + 1) % ring_size;
-  p->clearResend();
   next_node->arrival(time, p);
 }
 

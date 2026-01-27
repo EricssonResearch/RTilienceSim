@@ -49,6 +49,7 @@
 #include "packetqueue.hh"
 #include "split.hh"
 #include "join.hh"
+#include "link.hh"
 #include "sink.hh"
 #include "flows.hh"
 
@@ -103,13 +104,15 @@ Source *source_generate(const struct dag *d, unsigned int i, unsigned int j)
     Node_in *next;
 
     if (outs == 1) {
-      next = q[node_output(d, i, 0)];		// FIXME! Check if node_inputs(d, i) > 1!!!
+      Node_in *target = q[node_output(d, i, 0)];		// FIXME! Check if node_inputs(d, i) > 1!!!
+      next = create_link_to(target);
     } else {
       unsigned int j;
       Split *s = new Split(outs);
 
       for (j = 0; j < outs; j++) {
-        s->add(q[node_output(d, i, j)]);	// FIXME! Check if node_inputs(d, i) > 1!!!
+        Node_in *target = q[node_output(d, i, j)];	// FIXME! Check if node_inputs(d, i) > 1!!!
+        s->add(create_link_to(target));
       }
       next = s;
       splits.push_back(s);
@@ -147,8 +150,8 @@ static void print_help(const char *s)
   std::cerr << "-S <set-delay>              state set delay" << std::endl;
   std::cerr << "-G <get-delay>              state get delay" << std::endl;
   std::cerr << "-B {rr | sticky | semisticky} select load balancing, RR is default" << std::endl;
-  std::cerr << "-v {all,state               verbose comma seperated string of modules" << std::endl;
-  std::cerr << "    dag,balance}            " << std::endl;
+  std::cerr << "-v {all,state,              verbose comma seperated string of modules" << std::endl;
+  std::cerr << "    dag,balance,trace}      " << std::endl;
   std::cerr << "-F                          state will fail when queue fails" << std::endl;
   std::cerr << "                            per node in dot-file: fail_state=\"1\"" << std::endl;
   std::cerr << "-X <splitting-conf-file>    activates splitting according to the" << std::endl;
@@ -221,6 +224,7 @@ static const char *args_parse(int argc, char *argv[])
         if (!strcmp(optarg, "dag") || !strcmp(optarg, "all")) config->verbose_modules.insert(VerboseModules::dag);
         if (!strcmp(optarg, "balance") || !strcmp(optarg, "all")) config->verbose_modules.insert(VerboseModules::balance);
         if (!strcmp(optarg, "splitting") || !strcmp(optarg, "all")) config->verbose_modules.insert(VerboseModules::splitting);
+        if (!strcmp(optarg, "trace") || !strcmp(optarg, "all")) config->verbose_modules.insert(VerboseModules::trace);
         break;
       case 't':
         // open tracefile for writing as a std iostream and store in config
@@ -288,6 +292,9 @@ void cleanup(struct dag *d, std::vector<Source *> &sources)
   for (auto &s : statesyncs) {
     delete s;
   }
+  for (auto &l : dag_links) {
+    delete l;
+  }
 
   dag_release(d);
 
@@ -330,6 +337,10 @@ void cleanup_cloned(EventList *cloned, std::vector<Source *> &sources)
   for (auto &s : statesyncs) {
     StateSync *s1 = CAST(cloned->cache->get_clone(s), StateSync *);
     delete s1;
+  }
+  for (auto &l : dag_links) {
+    Link *l1 = CAST(cloned->cache->get_clone(l), Link *);
+    delete l1;
   }
   Sink *sink1 = CAST(cloned->cache->get_clone(sink), Sink *);
   delete sink1;
@@ -397,6 +408,7 @@ int main(int argc, char *argv[])
   int first_node = 0;
   double min_exec_rate = INFINITY;
 
+  // generate queues, sinks and sources based on the nodes in the DAG
   for (i = d->n_nodes - 1; i < d->n_nodes; i--) {
     unsigned int j;
 
@@ -443,7 +455,7 @@ int main(int argc, char *argv[])
   }
 
   if (config->splitting) {
-      run_splitting(l, q, sink, splits, statesyncs, sources, joins);
+      run_splitting(l, q, sink, splits, statesyncs, sources, joins, find_all_paths(d));
   } else {
     if (config->run_and_clone) {
       Sink *sink1;

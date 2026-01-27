@@ -346,6 +346,47 @@ static unsigned int state_set_read(Agnode_t *n)
   return 0;
 }
 
+static int forward_read(Agnode_t *n)
+{
+  const char *m;
+
+  m = agget(n, "forward_delay");
+  if (m) {
+    int res;
+
+    res = atoi(m);
+    if (res >= 0) {
+      return res;
+    }
+  }
+
+  return -1;
+}
+
+static int delay_pmf_read(double *pmf, Agnode_t *n, /*const*/ char *tag)
+{
+  const char *m;
+
+  m = agget(n, tag);
+  if (m && m[0]) {
+    int res;
+
+    res = pmf_read(pmf, m);
+    if (res <= 0) {
+      res = atoi(m);
+      if (res >= 0 && res < PMF_SIZE) {
+        pmf[res] = 1.0;
+      } else {
+        res = -1;
+      }
+    }
+
+    return res;
+  }
+
+  return -1;
+}
+
 static unsigned int state_cached(Agnode_t *n)
 {
   const char *m;
@@ -419,6 +460,7 @@ static unsigned int state_set_cache_read(Agnode_t *n)
   const char *m;
 
   m = agget(n, "state_set_cache");
+  if (!m) m = agget(n, "state_set_local");
   if (m) {
     unsigned int res;
 
@@ -598,12 +640,18 @@ struct dag *dag_read(const char *fname)
     res->nodes[cnt].queues_len = qlen_read(n);
     res->nodes[cnt].resend_queues_len = resend_qlen_read(n);
     res->nodes[cnt].state_type = state_type_read(n);
-    res->nodes[cnt].state_get_time = state_get_read(n);
-    res->nodes[cnt].state_set_time = state_set_read(n);
+    delay_pmf_read(res->nodes[cnt].state_get_time_pmf, n, "state_get");
+    delay_pmf_read(res->nodes[cnt].state_set_time_pmf, n, "state_set");
     res->nodes[cnt].state_cached = state_cached(n);
-    res->nodes[cnt].state_get_cache_time = state_get_cache_read(n);
-    res->nodes[cnt].state_set_cache_time = state_set_cache_read(n);
-    res->nodes[cnt].state_get_time = state_get_read(n);
+    delay_pmf_read(res->nodes[cnt].state_get_cache_time_pmf, n, "state_get_cache");
+    if (delay_pmf_read(res->nodes[cnt].state_set_local_time_pmf, n, "state_set_cache") < 0) {
+      if (delay_pmf_read(res->nodes[cnt].state_set_local_time_pmf, n, "state_set_local") < 0) {
+        res->nodes[cnt].state_set_local_time_pmf[0] = 1.0;
+      }
+    }
+    if (delay_pmf_read(res->nodes[cnt].forward_time_pmf, n, "forward_delay") >= 0) {
+      res->nodes[cnt].forward_time_pmf_present = 1;
+    }
     res->nodes[cnt].state_ttl = state_ttl_read(n);
     res->nodes[cnt].state_miss_rate = state_missratio_read(n);
     res->nodes[cnt].state_warmed = state_warmed_read(n);

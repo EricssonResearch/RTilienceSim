@@ -49,6 +49,7 @@ void Queue::serve(sim_time t)
   assert(end == nullptr);
   assert_x(block_time, 0);
   block_time = t;
+  served->setExecStartTime(t);  // When stateful will be overwritten by the StatefulExecutor::action
   remaining_et = exec->sample();
   if (!preempted) executor->wakeup(t, served);
 }
@@ -61,6 +62,8 @@ void Queue::discard(sim_time t)
   blocking_time += t - block_time;
   block_time = 0;
   remaining_et = 0;
+  // NB! caller delete the currently served packet when returning,
+  // e.g. by calling drop() based on their own packet pointer.
   served = CAST(q.popFirst(), Packet *);
   if (served) {
     size--;
@@ -102,12 +105,13 @@ void Queue::preempt(sim_time t)
 
 void Queue::arrival(sim_time t, Packet *p)
 {
+  p->setSubname(name);
+  p->setQueueTime(t);
   if (served) {
     if ((p->getResend() == 0 && max_size && size == max_size) || (p->getResend() == 1 && resend_max_size && size >= resend_max_size)) {
       if (verbose_enabled(VerboseModules::drop)) std::cout << name << "drop qarr  " << p->getFlowID() << " " << p->getPktID() << std::endl;
       p->addReason("queue full " + std::to_string(p->getResend()) + " " + std::to_string(size) + "=" + std::to_string(max_size) + "|" + std::to_string(resend_max_size));
-      p->setDropTime(t);
-      p->drop();
+      p->drop(t);
       return;
     }
     size++;
@@ -131,6 +135,8 @@ void Queue::action(sim_time time, Event *e)
     assert_x(block_time, 0);
     assert(served);
     active_time += time - start_time;
+    served->setExecStopTime(time);
+    served->setEndTime(time);  // Might be overwritten by StatefulQueue if used
     old = served;
     served = CAST(q.popFirst(), Packet *);
     end = nullptr;

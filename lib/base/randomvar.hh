@@ -34,6 +34,9 @@ class Delta: public RandomVar {
 
     virtual sim_time getMax(void) {return val;};
     virtual sim_time getMin(void) {return val;};
+    virtual ClonableObject *clone(ObjectCache *) {
+      return new Delta(val);
+    }
 };
 
 #endif	/* RANDOMVAR_H */

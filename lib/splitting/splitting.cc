@@ -52,7 +52,7 @@
 #include "method_dpr.hh"
 #include "splitting.hh"
 
-void run_splitting(EventList *eventlist, std::vector<Queue *> q, Sink *sink, std::vector<Split *> splits, std::vector<StateSync *> statesyncs, std::vector<Source *> sources, std::vector<Join *> joins)
+void run_splitting(EventList *eventlist, std::vector<Queue *> q, Sink *sink, std::vector<Split *> splits, std::vector<StateSync *> statesyncs, std::vector<Source *> sources, std::vector<Join *> joins, std::vector<std::vector<unsigned int>> paths)
 {
   StateSplitting state = StateSplitting {
     .current_lvl = 0,
@@ -63,7 +63,8 @@ void run_splitting(EventList *eventlist, std::vector<Queue *> q, Sink *sink, std
     .splits = splits,
     .statesyncs = statesyncs,
     .sources = sources,
-    .joins = joins
+    .joins = joins,
+    .paths = paths
   };
   state.sink->my_id = global_identifiers++;
 
@@ -74,9 +75,18 @@ void run_splitting(EventList *eventlist, std::vector<Queue *> q, Sink *sink, std
     splitting_RESTART(&state);
 
   } else if (config->splitting_config->splitting_method == SplittingMethod::DPR) {
-   
+
     if (config->splitting_config->autotune) {
-      SplittingAutotuneStatistics *autotune_stats = DPR_autotune_iterative_geometric(&state);
+      SplittingAutotuneStatistics *autotune_stats = nullptr;
+
+      if (config->splitting_config->autotune_method == AutotuneMethod::geometric) {
+        autotune_stats = DPR_autotune_iterative_geometric(&state);
+      } else if (config->splitting_config->autotune_method == AutotuneMethod::unconstrained) {
+        autotune_stats = DPR_autotune_iterative(&state);
+      } else {
+        std::cerr << "Error: no method implemented for " << config->splitting_config->autotune_method << std::endl;
+        exit(1);
+      }
       std::cout << "Autotune mu[" << config->splitting_config->mu.size() << "]: ";
       double prev = 1.0;
       for (unsigned int i = 0; i < config->splitting_config->mu.size(); i++) {
@@ -206,7 +216,23 @@ SplittingConf* read_splitting_config(std::string filename, bool silent) {
           exit(1);
         }
       } else if (key == "autotune" && val == "true") {
-        splitting_config->autotune = true;
+        if (val == "true") {
+          splitting_config->autotune = true;
+        } else if (val == "false") {
+          splitting_config->autotune = false; 
+        } else {
+          std::cerr << "option autotune must be either \"true\" or \"false\" not \"" << val << "\"" << std::endl;
+          exit(1);
+        }
+      } else if (key == "autotune_method") {
+        if (val == "geometric") {
+          splitting_config->autotune_method = AutotuneMethod::geometric;
+        } else if (val == "unconstrained") {
+          splitting_config->autotune_method = AutotuneMethod::unconstrained;
+        } else {
+            std::cerr << "option autotune_method must be either \"geometric\" or \"unconstrained\" not \"" << val << "\"" << std::endl;
+            exit(1);
+        } 
       } else if (key == "autotune_max_subsets") {
         splitting_config->autotune_max_subsets = std::stoul(val);
       } else if (key == "autotune_samples") {
@@ -216,12 +242,53 @@ SplittingConf* read_splitting_config(std::string filename, bool silent) {
       } else if (key == "autotune_hmin_frac") {
         splitting_config->autotune_hmin_frac = std::stod(val);
         if (splitting_config->autotune_hmin_frac <= 0 || splitting_config->autotune_hmin_frac >= 1) {
-          std::cerr << "option autotune_hmin_frac must lie within (0, 1), not " << splitting_config->autotune_hmin_frac << std::endl;
+          std::cerr << "option autotune_hmin_frac must lie within (0, 1), not " << val << std::endl;
+          exit(1);
+        }
+      } else if (key == "autotune_spatial_smoothing_kernel") {
+        splitting_config->autotune_spatial_smoothing_kernel = parseStringToVector<double>(val);
+        
+        double sum = 0;
+        for (const auto& elem : splitting_config->autotune_spatial_smoothing_kernel) {
+          sum += elem;
+        }
+
+        if (splitting_config->autotune_spatial_smoothing_kernel.size() % 2 == 0) {
+          std::cerr << "option autotune_spatial_smoothing_kernel must have an odd number of elements" << std::endl;
+          exit(1);
+        } else if (std::abs(sum - 1.0) >= 1e-6) { 
+          std::cerr << "elements in option autotune_spatial_smoothing_kernel must sum to 1" << std::endl;
+          exit(1);
+        }
+      } else if (key == "autotune_temporal_smoothing_alpha") {
+        splitting_config->autotune_temporal_smoothing_alpha = std::stod(val);
+        if (splitting_config->autotune_temporal_smoothing_alpha <= 0 || splitting_config->autotune_temporal_smoothing_alpha > 1) {
+          std::cerr << "option autotune_temporal_smoothing_alpha must lie withinin (0, 1], not " << val  << std::endl;
+          exit(1);
+        }
+      } else if (key == "autotune_break_early") {
+        if (val == "true") {
+          splitting_config->autotune_break_early = true;
+        } else if (val == "false") {
+          splitting_config->autotune_break_early = false;
+        } else {
+          std::cerr << "option autotune_break_early must be either \"true\" or \"false\" not \"" << val << "\"" << std::endl;
+          exit(1);
+        }
+      } else if (key == "autotune_include_data") {
+        if (val == "true") {
+          splitting_config->autotune_include_data = true;
+        } else if (val == "false") {
+          splitting_config->autotune_include_data = false;
+        } else {
+          std::cerr << "option autotune_include_data must be either \"true\" or \"false\" not \"" << val << "\"" << std::endl;
           exit(1);
         }
       } else if (key == "if_value_agg_method") {
         if (val == "sum") {
           splitting_config->if_value_agg_method = IF_ValueAggregationMethod::sum;
+        } else if (val == "mean") {
+          splitting_config->if_value_agg_method = IF_ValueAggregationMethod::mean;
         } else if (val == "min_mean") {
           splitting_config->if_value_agg_method = IF_ValueAggregationMethod::min_mean;
         } else {

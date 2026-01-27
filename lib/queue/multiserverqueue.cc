@@ -42,7 +42,7 @@ void MultiServerQueue::arrival(sim_time t, Packet *p)
     }
   }
   if (max_size && size == max_size) {
-    p->drop();
+    p->drop(t);
     return;
   }
   size++;

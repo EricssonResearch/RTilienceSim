@@ -54,7 +54,7 @@ Set state read delay (time units)
 .BR \-B " " \fI{rr|sticky|semisticky}\fR
 Select load balancing strategy (default: rr - round robin)
 .TP
-.BR \-v " " \fI{all,state,dag,balance,splitting}\fR
+.BR \-v " " \fI{all,state,dag,balance,splitting,trace}\fR
 Enable verbose output for specified modules (comma-separated)
 .TP
 .BR \-t " " \fItrace-file\fR
@@ -145,20 +145,20 @@ Resend queue length limit
 .B state_type="\fI{distributed|remote}\fR"
 State management type
 .TP
-.B state_get=\fIN\fR
-State read time (time units)
+.B state_get=\fIN\fR\fR | \fBstate_get=\fR"\fIpmf\fR"
+State read delay. Can be an integer (time units) or a PMF in [p0,p1,...] or {t0:p0,t1:p1,...} format
 .TP
-.B state_set=\fIN\fR
-State write time (time units)
+.B state_set=\fIN\fR\fR | \fBstate_set=\fR"\fIpmf\fR"
+State write delay. Can be an integer (time units) or a PMF in [p0,p1,...] or {t0:p0,t1:p1,...} format
 .TP
 .B state_cached=\fI{0|1|2}\fR
 State caching: 0=no cache, 1=statistic cache, 2=explicit cache (instance has used the state)
 .TP
-.B state_get_cache=\fIN\fR
-Cached state read time
+.B state_get_cache=\fIN\fR\fR | \fBstate_get_cache=\fR"\fIpmf\fR"
+Cached state read delay. Can be an integer (time units) or a PMF in [p0,p1,...] or {t0:p0,t1:p1,...} format
 .TP
-.B state_set_cache=\fIN\fR
-Cached state write time
+.B state_set_cache=\fIN\fR\fR | \fBstate_set_cache=\fR"\fIpmf\fR"
+Cached state write delay. Can be an integer (time units) or a PMF in [p0,p1,...] or {t0:p0,t1:p1,...} format. Also accepted as \fBstate_set_local\fR
 .TP
 .B state_ttl=\fIN\fR
 State cache time-to-live
@@ -168,6 +168,12 @@ Cache miss ratio (percentage)
 .TP
 .B state_warmed=\fI{0|1}\fR
 Whether cache starts warmed
+.TP
+.B forward_delay=\fIN\fR\fR | \fBforward_delay=\fR"\fIpmf\fR"
+Delay before forwarding to next nodes, blocks current node.
+If not set will be equal to state_set or state_set_cache (synchronous store).
+A value of 0 simulates async.
+Can be an integer (time units) or a PMF in [p0,p1,...] or {t0:p0,t1:p1,...} format
 .TP
 .B state_writethrough=\fI{0|1}\fR
 Enable write-through caching
@@ -199,11 +205,11 @@ digraph test {
     "T5" -> "T6";
 }
 
-# Distributed state example
+# Distributed state example with PMF-based delays
 digraph test {
     "T0" [c="[0.0,0.0,0.5,0.5]"];
     "T1" [c="[0.0,0.8,0.2]",state_type="distributed",
-           state_set="1",state_get="1"];
+           state_set="{1:0.7,2:0.3}",state_get="[0.0,1.0]"];
     "T0" -> "T1";
 }
 .fi
@@ -211,10 +217,12 @@ digraph test {
 .SH SPLITTING CONFIGURATION FILE FORMAT
 When using the \fB-X\fR option, a splitting configuration file controls advanced simulation splitting techniques.
 
+For RESTART method, both \fBlevels\fR and \fBsplits\fR must be defined. For DPR method, one of the following must be specified: \fBsplitting_factors\fR, \fBsplitting_factors_geometric\fR, or \fBautotune=true\fR.
+
 .SS Configuration Parameters
 .TP
 .B splitting_method = \fI{DPR|RESTART}\fR
-Splitting algorithm to use. DPR is the default and many of the tunable parameters are DPR exclusive.
+Splitting algorithm to use (default: DPR). Many of the tunable parameters are DPR exclusive.
 .TP
 .B levels = [\fIL1, L2, ...\fR]
 Splitting levels for RESTART method
@@ -229,28 +237,43 @@ Oversampling factors for DPR method
 Geometric series parameters: ratio \fIr\fR, \fIN\fR subsets
 .TP
 .B max_samples = \fIN\fR
-Maximum number of total RT samples gathered over all trajectories. If 0 then no maximum is set.  
+Maximum number of total RT samples gathered over all trajectories (default: 0, no maximum)
 .TP
 .B max_splits = \fIN\fR
-Maximum number of splits performed. If 0 then no maximum is set.  
+Maximum number of splits performed (default: 0, no maximum)  
 .TP
 .B autotune = \fI{true|false}\fR
-Enable automatic parameter tuning
+Enable automatic parameter tuning (default: false)
+.TP
+.B autotune_method = \fI{geometric|unconstrained}\fR
+Autotuning algorithm: geometric for geometrically increasing splitting factors, unconstrained for general optimization (default: geometric)
 .TP
 .B autotune_max_subsets = \fIN\fR
-Maximum subsets for autotuning
+Maximum subsets for autotuning (default: 30)
 .TP
 .B autotune_samples = \fIN\fR
-Samples for exploratory analysis
+Samples for exploratory analysis (default: 10000)
 .TP
 .B autotune_max_itrs = \fIN\fR
-Maximum autotuning iterations
+Maximum autotuning iterations (default: 5)
+.TP
+.B autotune_include_data = \fI{true|false}\fR
+Include autotuning data in final results (default: false)
+.TP
+.B autotune_break_early = \fI{true|false}\fR
+Stop autotuning early when the highest subset has enough samples (default: true)
 .TP
 .B autotune_hmin_frac = \fIF\fR
-Minimum fraction for subset updates
+Minimum fraction for subset updates (must be in range 0-1, default: 0.01)
+.TP
+.B autotune_spatial_smoothing_kernel = [\fIk1, k2, ...\fR]
+Kernel for spatial smoothing (must have odd number of elements that sum to 1, where [1.0] = no smoothing, default: [0.2, 0.2, 0.2, 0.2, 0.2]). Only applies to unconstrained autotuner.
+.TP
+.B autotune_temporal_smoothing_alpha = \fIF\fR
+Drop-off factor for exponential temporal smoothing (must be in range 0-1, where 1.0 = no smoothing, default: 1.0). Only applies to unconstrained autotuner.
 .TP
 .B if_value_agg_method = \fI{sum|min_mean}\fR
-The method to use for aggregating IF values over load balanced queues
+The method to use for aggregating IF values over load balanced queues (default: sum)
 .RS
 .IP \(bu 2
 \fBsum\fR: simple sum
@@ -259,13 +282,13 @@ The method to use for aggregating IF values over load balanced queues
 .RE
 .TP
 .B if_scale = \fIF\fR
-Scaling of the number of subsets, e.g., F=0.1 implies that IF_value=1..10 belongs to subset 1.
+Scaling of the number of subsets, e.g., F=0.1 implies that IF_value=1..10 belongs to subset 1 (default: 1.0)
 .TP
 .B color_low = \fI{red|green|yellow|blue|magenta|cyan|black|white}\fR
-Color code for low valued elements in the response time per subset matrix 
+Color code for low valued elements in the response time per subset matrix (default: none)
 .TP
 .B color_high = \fI{red|green|yellow|blue|magenta|cyan|black|white}\fR
-Color code for high valued elements in the response time per subset matrix 
+Color code for high valued elements in the response time per subset matrix (default: none) 
 
 .SS Example Splitting Configuration
 .nf

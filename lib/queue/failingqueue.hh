@@ -52,22 +52,21 @@ class FailingQueue : public Queue {
     }
 
     virtual void arrival(sim_time time, Packet *p) {
+        p->setSubname(name);
         if (working) {
             // Handle temporary failure before processing
             unsigned int v = fail_before_rnd->sample();
             if (v == 0) {
                 executor->fail_status(time, QUEUE_STATUS_TRANSIENT, p);  // p only borrowed during call
-                p->setFailTime(time);
                 p->addReason("Fail before processing");
-                p->fail();
+                p->fail(time);
                 return;
             }
             Queue::arrival(time, p);
         } else {
             // If not working, fail the packet
-            p->setFailTime(time);
             p->addReason("Fail before processing not working");
-            p->fail();
+            p->fail(time);
         }
     }
 
@@ -89,9 +88,8 @@ class FailingQueue : public Queue {
                 eventlist->remove(end);
                 delete end;
                 executor->fail_status(time, QUEUE_STATUS_FAILED, served);  // served only borrowed during call
-                served->setFailTime(time);
                 served->addReason("Fail during processing not working");
-                served->fail();
+                served->fail(time);
                 end = nullptr;
                 served = nullptr;
                 active_time += time - start_time;
@@ -106,10 +104,9 @@ class FailingQueue : public Queue {
             Packet *p = CAST(q.popFirst(), Packet *);
             while (p) {
                 executor->fail_status(time, QUEUE_STATUS_FAILED, p);
-                p->setFailTime(time);
                 p->setQueueTime(time);
                 p->addReason("Fail during queueing not working");
-                p->fail();
+                p->fail(time);
                 size--;
                 p = CAST(q.popFirst(), Packet *);
             }
@@ -131,9 +128,8 @@ class FailingQueue : public Queue {
                 assert(served);
                 executor->fail_status(time, QUEUE_STATUS_TRANSIENT, served);
                 fail_time += time - start_time;
-                served->setFailTime(time);
                 served->addReason("Fail after processing");
-                served->fail();
+                served->fail(time);
                 served = CAST(q.popFirst(), Packet *);
                 end = nullptr;
                 if (served) {
@@ -162,9 +158,8 @@ class FailingQueue : public Queue {
             // Fail the packet if the queue is not working
             remaining_et = 0;
             if (served) {
-                served->setFailTime(time);
                 served->addReason("Fail just before processing not working");
-                served->fail();
+                served->fail(time);
                 served = nullptr;
                 block_time = 0;
             }

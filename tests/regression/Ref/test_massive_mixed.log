@@ -190,7 +190,7 @@
 #% 1006 0.000167666667 0.999832333333
 #% 1005 0.000167500000 0.999664833333
 #Stats:
-#Generated Packets:     203805
+#Generated Packets:     102158
 #Dropped   Packets:         76 /Routed= 0.001104747507
 #Failed    Packets:        720 /Routed= 0.010466029014
 #Resend    Packets:        741 /Routed= 0.010771288194

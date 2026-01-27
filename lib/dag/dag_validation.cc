@@ -11,6 +11,19 @@ extern "C" {
 
 #include "dag_validation.hh"
 
+static bool empty_pmf(const double *pmf)
+{
+  unsigned int i;
+
+  for (i = 0; i < PMF_SIZE; i++) {
+    if (pmf[i] > 0) {
+      return false;
+    }
+  }
+
+  return true;
+}
+
 bool validate_dag_config(const struct dag *d, unsigned int state_type, unsigned int conf_get_delay, 
                          unsigned int conf_set_delay, bool multiserver, bool state_fail)
 {
@@ -27,14 +40,14 @@ bool validate_dag_config(const struct dag *d, unsigned int state_type, unsigned 
         bool is_source = (node_inputs(d, i) == 0);
 
         // Check state type without delays
-        if (effective_state && n->state_get_time == 0 && n->state_set_time == 0 && 
+        if (effective_state && empty_pmf(n->state_get_time_pmf) && empty_pmf(n->state_set_time_pmf) &&
             conf_get_delay == 0 && conf_set_delay == 0) {
             fprintf(stderr, "WARNING: node %s has state type but no get/set delays specified\n", n->name);
             found_issues = true;
         }
         
         // Check state delays without state type
-        if ((n->state_get_time > 0 || n->state_set_time > 0) && !has_any_state) {
+        if ((!empty_pmf(n->state_get_time_pmf) || !empty_pmf(n->state_set_time_pmf)) && !has_any_state) {
             fprintf(stderr, "ERROR: node %s has state delays but no state type\n", n->name);
             found_issues = true;
         }
@@ -46,7 +59,7 @@ bool validate_dag_config(const struct dag *d, unsigned int state_type, unsigned 
             fprintf(stderr, "ERROR: node %s has state_cached but no remote state type\n", n->name);
             found_issues = true;
         }
-        if ((n->state_get_cache_time > 0 || n->state_set_cache_time > 0 || n->state_ttl > 0 || 
+        if ((!empty_pmf(n->state_get_cache_time_pmf) || n->state_ttl > 0 ||
              n->state_miss_rate > 0 || n->state_warmed || n->state_write_through || n->state_read_through) && 
             (n->state_cached == 0 || !effective_remote)) {
             fprintf(stderr, "ERROR: node %s has cache parameters but state_cached or remote state not set\n", n->name);

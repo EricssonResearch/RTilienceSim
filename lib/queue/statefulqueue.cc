@@ -42,9 +42,8 @@ void StatefulQueue::arrival(sim_time time, Packet *p)
   p->countPassed();
   res = state->requestState(time, p);
   if (res < 0) {
-    p->setDropTime(time);
     p->addReason("request state failed");
-    p->drop();
+    p->drop(time);
   } else {
     queue->arrival(time, p);
   }
@@ -54,11 +53,11 @@ void StatefulQueue::commit(sim_time time, Packet *p)
 {
   int res;
 
-  p->setExecStopTime(time);
   res = state->setState(time, p, this);
   // when res > 0 an Event is already enqueued, when res == 0 we need to call next node
   // while res < 0 indicate a failure to push the state, but that does not impact the current packet currently
   if (res <= 0) {
+    p->setEndTime(time); // when forward delay is zero, although Queue set this same time currently.
     next_node->arrival(time, p);
   }
 }
@@ -87,15 +86,14 @@ void StatefulExecutor::action(sim_time time, Event *e)
 
   if (state->can_handle(time, p)) {
       // FIXME print_state("eaction R" + queue->getName(), time, sstate->getStateId(), p->getFlowID(), p->getPktID(), status, check, sstate->is_working());
-      p->setExecStartTime(time);
+      p->setExecStartTime(time);  // Overwrite Queue::serve setting of the exec start
       queue->dispatch(time);
   } else {
     // Still lacking the state, abort and drop
     // FIXME print_state("eaction F" + queue->getName(), time, sstate->getStateId(), p->getFlowID(), p->getPktID(), status, check);
     queue->discard(time);
-    p->setDropTime(time);
     p->addReason("State not available");
-    p->drop();
+    p->drop(time);
   }
 }
 

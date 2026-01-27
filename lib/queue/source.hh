@@ -14,6 +14,7 @@ class Source: public SimObject, public ClonableObject, public Node_out {
     unsigned int flow_id;
     EventList *eventlist;
     Packet *prev_packet;
+    bool prev_packet_updated = true;
   public:
     Source(RandomVar *interarrival, EventList *l, Node_in *next, long long offset = 0): Node_out(next), cnt(0), eventlist(l), prev_packet(nullptr) {
       arrival = new SporadicEvent(offset, interarrival, l);
@@ -35,6 +36,7 @@ class Source: public SimObject, public ClonableObject, public Node_out {
       if (e == arrival) {
         Packet *p = new Packet(time, cnt++, stats, flow_id);
         prev_packet = p;
+        prev_packet_updated = false;
         next_node->arrival(time, p);
       } else {
         abort();
@@ -42,6 +44,12 @@ class Source: public SimObject, public ClonableObject, public Node_out {
     }
     unsigned long int getPackets(void) {
       return cnt;
+    }
+    bool getPreviousPacketUpdated(void) {
+      return prev_packet_updated;
+    }
+    void setPreviousPacketUpdated(void) {
+      prev_packet_updated = true;
     }
     Packet *getPreviousSentPacket(void) {
       return prev_packet;

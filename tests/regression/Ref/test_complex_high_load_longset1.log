@@ -47,7 +47,7 @@
 #% 13 0.000005416667 0.999994583333
 #% 10 0.000004166667 0.999990416667
 #Stats:
-#Generated Packets:    3519746
+#Generated Packets:    2879788
 #Dropped   Packets:          0 /Routed= 0.000000000000
 #Failed    Packets:          0 /Routed= 0.000000000000
 #Resend    Packets:     327401 /Routed= 0.145689166838

@@ -74,7 +74,8 @@ void test_statesplitting_initialization() {
     std::vector<StateSync*> statesyncs;
     std::vector<Source*> sources;
     std::vector<Join*> joins;
-    
+    std::vector<std::vector<unsigned int>> paths;
+
     StateSplitting state = {
         .current_lvl = 0,
         .termination_lvl = 2,
@@ -84,7 +85,8 @@ void test_statesplitting_initialization() {
         .splits = splits,
         .statesyncs = statesyncs,
         .sources = sources,
-        .joins = joins
+        .joins = joins,
+        .paths = paths
     };
     
     TEST_ASSERT(state.current_lvl == 0);
@@ -96,6 +98,7 @@ void test_statesplitting_initialization() {
     TEST_ASSERT(state.statesyncs.empty());
     TEST_ASSERT(state.sources.empty());
     TEST_ASSERT(state.joins.empty());
+    TEST_ASSERT(state.paths.empty());
 }
 
 void test_statesplitting_clone_function() {
@@ -126,7 +129,11 @@ void test_statesplitting_clone_function() {
     
     std::vector<Join*> joins;
     joins.push_back(reinterpret_cast<Join*>(0x5000));
-    
+   
+    std::vector<std::vector<unsigned int>> paths;
+    paths.push_back(std::vector<unsigned int>(3, 2));
+    paths.push_back(std::vector<unsigned int>(4, 5));
+
     StateSplitting original = {
         .current_lvl = 1,
         .termination_lvl = 2,
@@ -136,7 +143,8 @@ void test_statesplitting_clone_function() {
         .splits = splits,
         .statesyncs = statesyncs,
         .sources = sources,
-        .joins = joins
+        .joins = joins,
+        .paths = paths
     };
     
     StateSplitting* cloned = state_clone(&original);
@@ -148,11 +156,13 @@ void test_statesplitting_clone_function() {
     TEST_ASSERT(cloned->statesyncs.size() == original.statesyncs.size());
     TEST_ASSERT(cloned->sources.size() == original.sources.size());
     TEST_ASSERT(cloned->joins.size() == original.joins.size());
+    TEST_ASSERT(cloned->paths.size() == original.paths.size());
     TEST_ASSERT(cloned->q.size() == 2);
     TEST_ASSERT(cloned->splits.size() == 1);
     TEST_ASSERT(cloned->statesyncs.size() == 2);
     TEST_ASSERT(cloned->sources.size() == 1);
     TEST_ASSERT(cloned->joins.size() == 1);
+    TEST_ASSERT(cloned->paths.size() == 2);
     TEST_ASSERT(cloned != &original);
     TEST_ASSERT(cloned->elp != original.elp);
     TEST_ASSERT(cloned->q.data() != original.q.data());
@@ -160,6 +170,7 @@ void test_statesplitting_clone_function() {
     TEST_ASSERT(cloned->statesyncs.data() != original.statesyncs.data());
     TEST_ASSERT(cloned->sources.data() != original.sources.data());
     TEST_ASSERT(cloned->joins.data() != original.joins.data());
+
 }
 
 int main() {

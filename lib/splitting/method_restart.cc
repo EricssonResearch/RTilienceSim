@@ -118,10 +118,16 @@ void splitting_RESTART(StateSplitting *state)
         if (verbose_enabled(VerboseModules::splitting)) std::cout << "Trajectory " << new_state->sink->my_id << " created from " << state->sink->my_id << std::endl;
 
         if (new_state) {
+          if (Packet::trace_enabled) {
+            Packet::tf << "!! S B " << state->sink->my_id << " " << new_state->sink->my_id << std::endl;
+          }
           // Reset counters and captures
           new_state->sink->reset_count();
           new_state->termination_lvl = new_state->current_lvl;
           splitting_RESTART(new_state);
+          if (Packet::trace_enabled) {
+            Packet::tf << "!! S E " << state->sink->my_id << " " << new_state->sink->my_id << std::endl;
+          }
 	}
       }
 

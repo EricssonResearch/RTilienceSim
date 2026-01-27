@@ -30,6 +30,7 @@
 #include "packetqueue.hh"
 #include "split.hh"
 #include "join.hh"
+#include "link.hh"
 #include "statefulqueue.hh"
 #include "dummystate.hh"
 #include "diststate.hh"
@@ -47,6 +48,7 @@ extern "C" {
 
 std::vector<Split *> splits;
 std::vector<StateSync *> statesyncs;
+std::vector<Link *> dag_links;
 static bool slotted = false;
 void set_slotted(bool s)
 {
@@ -163,15 +165,30 @@ static unsigned int critical_path(const struct dag *d, unsigned int n)
   return percentile(d->nodes[n].c_pmf, 0.75) + max;
 }
 
+static RandomVar *make_random_var(const double *pmf, unsigned int size)
+{
+  unsigned int i;
+
+  for (i = 0; i < size; i++) {
+    if (pmf[i] == 1.0) {
+      return new Delta(i);
+    }
+  }
+
+  return new FileVar(pmf, size);
+}
+
 State* create_state(EventList *l, node *n, Config *config, StateSync*& state_sync, std::string name)
 {
   if (n->state_type == STATE_TYPE_DISTRIBUTED || config->state_type == STATE_TYPE_DISTRIBUTED) {
     if (verbose_enabled(VerboseModules::state))
       std::cout << "Distributed state" << std::endl;
     if (state_sync == nullptr) {
-      state_sync = new StateSyncDist(l,
-                          n->state_type == STATE_TYPE_DISTRIBUTED ? n->state_get_time : config->conf_get_delay,
-                          n->state_type == STATE_TYPE_DISTRIBUTED ? n->state_set_time : config->conf_set_delay);
+      RandomVar *get_time = n->state_type == STATE_TYPE_DISTRIBUTED ? make_random_var(n->state_get_time_pmf, PMF_SIZE) : (RandomVar *)(new Delta(config->conf_get_delay));
+      RandomVar *set_time = n->state_type == STATE_TYPE_DISTRIBUTED ? make_random_var(n->state_set_time_pmf, PMF_SIZE) : (RandomVar *)(new Delta(config->conf_set_delay));
+      RandomVar *get_local_time = n->state_type == STATE_TYPE_DISTRIBUTED ? make_random_var(n->state_set_local_time_pmf, PMF_SIZE) : (RandomVar *)(new Delta(config->conf_set_local_delay));
+      RandomVar *forward_time = n->state_type == STATE_TYPE_DISTRIBUTED ? (n->forward_time_pmf_present ? make_random_var(n->forward_time_pmf, PMF_SIZE) : nullptr) : (RandomVar *)(new Delta(config->conf_get_delay));
+      state_sync = new StateSyncDist(l, get_time, set_time, get_local_time, forward_time);
       statesyncs.push_back(state_sync);
     }
     auto state = new SynchronizedState(l, state_sync, name);
@@ -182,13 +199,13 @@ State* create_state(EventList *l, node *n, Config *config, StateSync*& state_syn
     if (verbose_enabled(VerboseModules::state))
       std::cout << "Remote state" << std::endl;
     RemoteState *state = new RemoteState(l, name);
-    state->setGetBackendDelay(n->state_type == STATE_TYPE_REMOTE ? n->state_get_time : config->conf_get_delay);
-    state->setSetBackendDelay(n->state_type == STATE_TYPE_REMOTE ? n->state_set_time : config->conf_set_delay);
+    state->setGetBackendDelay(n->state_type == STATE_TYPE_REMOTE ? make_random_var(n->state_get_time_pmf, PMF_SIZE) : (RandomVar *)(new Delta(config->conf_get_delay)));
+    state->setSetBackendDelay(n->state_type == STATE_TYPE_REMOTE ? make_random_var(n->state_set_time_pmf, PMF_SIZE) : (RandomVar *)(new Delta(config->conf_set_delay)));
     if (n->state_cached) {
       // these args are only available from dot-files
       state->setCached(n->state_cached);
-      state->setGetCacheDelay(n->state_get_cache_time);
-      state->setSetCacheDelay(n->state_set_cache_time);
+      state->setGetCacheDelay(make_random_var(n->state_get_cache_time_pmf, PMF_SIZE));
+      state->setSetCacheDelay(make_random_var(n->state_set_local_time_pmf, PMF_SIZE));
       state->setTTL(n->state_ttl);
       state->setMissRate(n->state_miss_rate);
       state->setWarmed(n->state_warmed);
@@ -267,15 +284,17 @@ Queue *queue_generate(const struct dag *d, unsigned int i, Node_in *out, std::ve
   Queue *res;
 
   if (outs == 0) {
-    next = out;
+    next = create_link_to(out);
   } else if (outs == 1) {
-      next = get_input(d, i, 0, q, joins);
+      Node_in *target = get_input(d, i, 0, q, joins);
+      next = create_link_to(target);
   } else {
     unsigned int j;
     Split *s = new Split(outs);
 
     for (j = 0; j < outs; j++) {
-      s->add(get_input(d, i, j, q, joins));
+      Node_in *target = get_input(d, i, j, q, joins);
+      s->add(create_link_to(target));
     }
     next = s;
     splits.push_back(s);
@@ -420,4 +439,36 @@ void notifier_start(EventList *l, sim_time p, sim_time t_max, const std::vector<
   PeriodicNotifier *o = new PeriodicNotifier(t_max, q, s);
 
   e->setObject(o);
+}
+
+void find_all_paths_helper(const struct dag *d, unsigned int current,
+                           std::vector<unsigned int> &path,
+                           std::vector<std::vector<unsigned int>> &all_paths) {
+    path.push_back(current);
+    if (is_sink(d, current)) {
+        all_paths.push_back(path);
+        path.pop_back();
+        return;
+    }
+    for (unsigned int i = 0; i < node_outputs(d, current); i++) {
+        int next = node_output(d, current, i);
+        if (next >= 0) {
+            find_all_paths_helper(d, next, path, all_paths);
+        }
+    }
+    path.pop_back();
+}
+
+std::vector<std::vector<unsigned int>> find_all_paths(const struct dag *d) {
+    std::vector<unsigned int> path;
+    std::vector<std::vector<unsigned int>> all_paths;
+    find_all_paths_helper(d, 0, path, all_paths);
+    return all_paths;
+}
+
+Link *create_link_to(Node_in *target)
+{
+  Link *link = new Link(target);
+  dag_links.push_back(link);
+  return link;
 }

@@ -40,7 +40,7 @@
 #Inter-arrival sink times CDF:
 #ASIT reverse CDF:
 #Stats:
-#Generated Packets:       4937
+#Generated Packets:       2723
 #Dropped   Packets:       1045 /Routed= 0.317436208991
 #Failed    Packets:        522 /Routed= 0.158566221142
 #Resend    Packets:       1646 /Routed= 0.500000000000

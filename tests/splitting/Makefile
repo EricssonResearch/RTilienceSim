@@ -24,7 +24,7 @@ BASE_OBJS = priorityqueue.o eventlist.o clonableobject.o randomvar.o rand1.o \
            accountableentity.o sporadicevent.o \
            distribution.o log.o tracer.o txttracer.o
 
-QUEUE_OBJS = packet.o source.o sink.o queue.o packetqueue.o split.o join.o statefulqueue.o \
+QUEUE_OBJS = packet.o source.o sink.o queue.o packetqueue.o split.o link.o join.o statefulqueue.o \
             synchronizedstate.o common.o flows.o printstate.o \
             queue_splitting.o statefulqueue_splitting.o
 
@@ -58,6 +58,9 @@ splitting_regression_test: splitting_regression_test.o $(B_OBJS) $(Q_OBJS) $(X_O
 
 % : %.o $(S_OBJS) $(Q_OBJS) $(X_OBJS)
 	$(LINK.o) $(LDFLAGS) $^ $(LDLIBS) -o $@
+
+release:
+	$(MAKE) all CXXFLAGS="$(CXXFLAGS) -O3 -DNDEBUG -DUNSAFE_CAST=FastPlease"
 
 clean:
 	rm -f *.o

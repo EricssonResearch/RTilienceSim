@@ -73,7 +73,7 @@ Ran for 1000 packets; now cloning...  Cloned!!!
 #Inter-arrival sink times CDF:
 #ASIT reverse CDF:
 #Stats:
-#Generated Packets:     352157
+#Generated Packets:     288124
 #Dropped   Packets:          0 /Routed= 0.000000000000
 #Failed    Packets:          0 /Routed= 0.000000000000
 #Resend    Packets:      32711 /Routed= 0.145517391711

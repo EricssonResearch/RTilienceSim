@@ -10,7 +10,10 @@ struct SplittingAutotuneStatistics {
     std::vector<std::vector<double>> mu_itrs;
     std::vector<std::vector<unsigned int>> occs;
     std::vector<std::vector<double>> probs;
-    std::vector<std::vector<double>> probs_weighted;
+    std::vector<std::vector<double>> occs_baseline;
+    std::vector<std::vector<double>> probs_baseline;
+    std::vector<std::vector<double>> extra;
+    std::vector<std::map<unsigned int, std::vector<unsigned int>>> rt_per_lvl;
 };
 
 struct SplittingRunStatistics {

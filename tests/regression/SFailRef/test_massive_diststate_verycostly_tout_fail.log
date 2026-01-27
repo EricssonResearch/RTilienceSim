@@ -111,7 +111,7 @@
 #% 1011 0.000169517103 0.996365358820
 #% 1008 0.000169014085 0.996196344735
 #Stats:
-#Generated Packets:     891362
+#Generated Packets:      86244
 #Dropped   Packets:       8824 /Routed= 0.079335395238
 #Failed    Packets:      15887 /Routed= 0.142837876717
 #Resend    Packets:      55612 /Routed= 0.500000000000

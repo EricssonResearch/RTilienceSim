@@ -24,7 +24,7 @@ int RemoteState::requestState(sim_time, Packet *)
 int RemoteState::getState(sim_time time, Packet *p, SimObject *e)
 {
   Event *state_event;
-  unsigned int delay = cached ? get_cache_delay : get_backend_delay;
+  unsigned int delay = cached ? get_cache_delay->sample() : get_backend_delay->sample();
   unsigned int pkt_id = p->getPktID();
   unsigned int flow_id = p->getFlowID();
   unsigned int last_miss = 0;
@@ -36,7 +36,7 @@ int RemoteState::getState(sim_time time, Packet *p, SimObject *e)
       if (!warmed || !working) {
         if (verbose_enabled(VerboseModules::state))
           std::cout << "RemoteState::getState pkt_id == 0 and not warmed or not working" << std::endl;
-        delay = get_backend_delay;  
+        delay = get_backend_delay->sample();
       }
     } else {
       std::map<unsigned int, unsigned int>::iterator i = misses.find(flow_id);
@@ -54,11 +54,11 @@ int RemoteState::getState(sim_time time, Packet *p, SimObject *e)
         if (verbose_enabled(VerboseModules::state))
           std::cout << "RemoteState::getState Cache miss for " << pkt_id << " missrate: " << miss_rate << std::endl;
         misses[flow_id] = pkt_id;
-        delay = get_backend_delay;
+        delay = get_backend_delay->sample();
       } else if (ttl > 0 && (time - last_evict >= ttl)) {
         if (verbose_enabled(VerboseModules::state))
           std::cout << "RemoteState::getState Evicting time: " << time << " ttl: " << ttl << std::endl;
-        delay = get_backend_delay;
+        delay = get_backend_delay->sample();
         evictions[flow_id] = time;
       }
     }
@@ -66,12 +66,12 @@ int RemoteState::getState(sim_time time, Packet *p, SimObject *e)
     auto search = local.find(flow_id);
 
     if (search == local.end()) {
-      delay = get_backend_delay;
+      delay = get_backend_delay->sample();
     } else {
       if (search->second == pkt_id - 1) {
-        delay = get_cache_delay;
+        delay = get_cache_delay->sample();
       } else {
-        delay = get_backend_delay;
+        delay = get_backend_delay->sample();
       }
     }
   }
@@ -91,19 +91,19 @@ int RemoteState::setState(sim_time time, Packet *p, SimObject *e)
 {
   Event *state_event;
   unsigned int pkt_id = p->getPktID();
-  unsigned int delay = set_backend_delay;
+  unsigned int delay = set_backend_delay->sample();
 
   p->setSetStateTime(time);
   if (cached == 2) {
     if (write_through)
-      delay = set_backend_delay;
+      delay = set_backend_delay->sample();
     else
-      delay = set_cache_delay;
+      delay = set_cache_delay->sample();
   } else if (cached == 1) {
     unsigned int flow_id = p->getFlowID();
     auto search = local.find(flow_id);
 
-    delay = set_cache_delay;
+    delay = set_cache_delay->sample();
     if (search == local.end()) {
       local[flow_id] = pkt_id;
     } else {
@@ -154,23 +154,27 @@ void RemoteState::setWriteThrough(bool val)
     write_through = val;
 }
 
-void RemoteState::setGetCacheDelay(unsigned int val)
+void RemoteState::setGetCacheDelay(RandomVar *val)
 {
+    delete get_cache_delay;
     get_cache_delay = val;
 }
 
-void RemoteState::setGetBackendDelay(unsigned int val)
+void RemoteState::setGetBackendDelay(RandomVar *val)
 {
+    delete get_backend_delay;
     get_backend_delay = val;
 }
 
-void RemoteState::setSetCacheDelay(unsigned int val)
+void RemoteState::setSetCacheDelay(RandomVar *val)
 {
+    delete set_cache_delay;
     set_cache_delay = val;
 }
 
-void RemoteState::setSetBackendDelay(unsigned int val)
+void RemoteState::setSetBackendDelay(RandomVar *val)
 {
+    delete set_backend_delay;
     set_backend_delay = val;
 }
 
@@ -212,10 +216,14 @@ ClonableObject *RemoteState::clone(ObjectCache *cache)
   res->miss_rate = miss_rate;
   res->read_through = read_through;
   res->write_through = write_through;
-  res->get_cache_delay = get_cache_delay;
-  res->get_backend_delay = get_backend_delay;
-  res->set_cache_delay = set_cache_delay;
-  res->set_backend_delay = set_backend_delay;
+  delete res->get_cache_delay;
+  delete res->get_backend_delay;
+  delete res->set_cache_delay;
+  delete res->set_backend_delay;
+  res->get_cache_delay = CAST(cache->clone(get_cache_delay), RandomVar *);
+  res->get_backend_delay = CAST(cache->clone(get_backend_delay), RandomVar *);
+  res->set_cache_delay = CAST(cache->clone(set_cache_delay), RandomVar *);
+  res->set_backend_delay = CAST(cache->clone(set_backend_delay), RandomVar *);
   res->ttl = ttl;
   res->state_fail = state_fail;
   res->working = working;

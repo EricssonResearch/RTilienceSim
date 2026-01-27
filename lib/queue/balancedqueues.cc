@@ -134,13 +134,14 @@ void BalancedQueue::arrival(sim_time t, Packet *p)
   collector.waitFor(p->getFlowID(), p->getPktID());
   p->countRouted();
   p->setArrivalTime(t, name);
+  p->clearResend(); // Now we can reset resend count for next queue
   switch (type) {
     case Resend::critical:
       Packet* p2;
       q = getAndUpdateQueue(p);
-      p2 = new Packet(p);
-      p2->setArrivalTime(t, name);
+      p2 = new Packet(p); // TimeTrack trace info is reset at copy
       q->arrival(t, p);
+      p2->setArrivalTime(t, name);
       p2->incResend();
       q = getAndUpdateQueue(p2);
       p2->countResends();

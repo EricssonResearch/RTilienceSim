@@ -64,20 +64,35 @@ class StateSync: public ClonableObject {
     virtual int pull(sim_time time, Packet *p, unsigned int puller, int from) = 0;
     // "to" is int instead of unsigned int because maybe we can specify to=-1 to push to all instances
     virtual int push(sim_time time, Packet *p, unsigned int from, int to) = 0;
+    virtual void future_write(sim_time time, Packet *p, SynchronizedState *state) = 0;
     // For handling future write (via push) or read (via pull)
     virtual void print(void) {};
 };
 
 class StateSyncDist: public StateSync {
-    unsigned int get_delay;
-    unsigned int set_delay;
+    RandomVar *get_delay;
+    RandomVar *remote_set_delay;
+    RandomVar *local_set_delay;
+    RandomVar *forward_delay;
   public:
-    StateSyncDist(EventList *l, unsigned int get, unsigned int set): StateSync(l), get_delay(get), set_delay(set) {};
-    virtual ~StateSyncDist() {}
+    StateSyncDist(EventList *l, RandomVar *get, RandomVar *remote_set, RandomVar *local_set = nullptr, RandomVar *forward = nullptr): StateSync(l), get_delay(get), remote_set_delay(remote_set), local_set_delay(local_set), forward_delay(forward) {
+    };
+    virtual ~StateSyncDist() {
+      delete get_delay;
+      delete remote_set_delay;
+      delete local_set_delay;
+      delete forward_delay;
+    }
     virtual int pull(sim_time time, Packet *p, unsigned int puller, int from);
     virtual int push(sim_time time, Packet *p, unsigned int from, int to);
+    virtual void future_write(sim_time time, Packet *p, SynchronizedState *state);
     virtual void print(void) {
-      std::cout << " get_delay: " << get_delay << " set_delay: " << set_delay << " ";
+      char get_delay_buff[32] = {0};
+      char set_delay_buff[32] = {0};
+
+      get_delay->dump(get_delay_buff);
+      remote_set_delay->dump(set_delay_buff);
+      std::cout << " get_delay: " << get_delay_buff << " set_delay: " << set_delay_buff << " ";
     }
 
     virtual ClonableObject *clone(ObjectCache *cache);

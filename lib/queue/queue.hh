@@ -5,17 +5,17 @@
 #include <cassert>
 
 enum IF_ValueAggregationMethod {
-  sum, min_mean
+  sum, mean, min_mean
 };
 
 // The return type of IF_value on queues
 struct IF_ValueStruct {
-    unsigned int queue_size;
+    double queue_size;
     unsigned int fault_count;
     unsigned int max_potential;
     
     IF_ValueStruct(
-        unsigned int qs = 0,
+        unsigned int qs = 0.0,
         unsigned int fc = 0,
         unsigned int mp = 0
       ) :

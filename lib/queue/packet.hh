@@ -4,6 +4,8 @@
 #include <fstream>
 #include <iostream>
 #include <cstring>
+#include "verbose.hh"
+#define INVALID_TIME (sim_time) -1
 
 class Packet;
 
@@ -25,17 +27,26 @@ class TimeTrack {
     sim_time dedup_time;
     std::string reason;
   public:
-    TimeTrack(): arrival_time(0), get_state_time(0), queue_time(0), exec_start_time(0), exec_stop_time(0), set_state_time(0), end_time(0), drop_time(0), fail_time(0), join_time(0), dedup_time(0), reason("") {};
-    void setArrivalTime(sim_time t, std::string name);
-    void setStatefulTime(sim_time t, std::string subname);
+    TimeTrack(): arrival_time(INVALID_TIME), stateful_time(INVALID_TIME), get_state_time(INVALID_TIME), queue_time(INVALID_TIME), exec_start_time(INVALID_TIME), exec_stop_time(INVALID_TIME), set_state_time(INVALID_TIME), end_time(INVALID_TIME), drop_time(INVALID_TIME), fail_time(INVALID_TIME), join_time(INVALID_TIME), dedup_time(INVALID_TIME), reason("") {};
+    void setArrivalTime(sim_time t, std::string name) {
+        this->name = name;
+        arrival_time = t;
+    }
+    void setStatefulTime(sim_time t, std::string subname) {
+        this->subname = subname;
+        stateful_time = t;
+    }
     void setGetStateTime(sim_time t) {
       get_state_time = t;
     }
+    void setSubname(std::string sb) {
+        subname = sb;
+    }
     void setQueueTime(sim_time t) {
-      queue_time = t;
+        queue_time = t;
     }
     void setExecStartTime(sim_time t) {
-      exec_start_time = t;
+        exec_start_time = t;
     }
     void setExecStopTime(sim_time t) {
       exec_stop_time = t;
@@ -64,29 +75,30 @@ class TimeTrack {
     void addReason(std::string r) {
       reason += " " + r;
     }
+    void clear(void);
     virtual void print(void) {}
     virtual void to_string(char *buf, size_t n) {
-      sim_time base;
-
-      if (arrival_time == 0) {
-        base = stateful_time;
-      } else {
-        base = arrival_time;
-      }
+      sim_time base = INVALID_TIME;
+      if (arrival_time != INVALID_TIME) base = arrival_time;
+      else if (stateful_time != INVALID_TIME) base = stateful_time;
+      else if (get_state_time != INVALID_TIME) base = get_state_time;
+      else if (queue_time != INVALID_TIME) base = queue_time;
+      else if (exec_start_time != INVALID_TIME) base = exec_start_time;
+      
       snprintf(buf, n,
         "%lf %s %s %s %s %s %s %s %s %s %s %s %s\n",
         (double)base,
-        (stateful_time ? std::to_string(stateful_time - base).c_str() : "-"),
-        (get_state_time ? std::to_string(get_state_time - base).c_str() : "-"),
-        (queue_time ? std::to_string(queue_time - base).c_str() : "-"),
-        (exec_start_time ? std::to_string(exec_start_time - base).c_str() : "-"),
-        (exec_stop_time ? std::to_string(exec_stop_time - base).c_str() : "-"),
-        (set_state_time ? std::to_string(set_state_time - base).c_str() : "-"),
-        (end_time ? std::to_string(end_time - base).c_str() : "-"),
-        (drop_time ? std::to_string(drop_time - base).c_str() : "-"),
-        (fail_time ? std::to_string(fail_time - base).c_str() : "-"),
-        (join_time ? std::to_string(join_time - base).c_str() : "-"),
-        (dedup_time ? std::to_string(dedup_time - base).c_str() : "-"),
+        (stateful_time != INVALID_TIME ? std::to_string(stateful_time - base).c_str() : "-"),
+        (get_state_time != INVALID_TIME ? std::to_string(get_state_time - base).c_str() : "-"),
+        (queue_time != INVALID_TIME ? std::to_string(queue_time - base).c_str() : "-"),
+        (exec_start_time != INVALID_TIME ? std::to_string(exec_start_time - base).c_str() : "-"),
+        (exec_stop_time != INVALID_TIME ? std::to_string(exec_stop_time - base).c_str() : "-"),
+        (set_state_time != INVALID_TIME ? std::to_string(set_state_time - base).c_str() : "-"),
+        (end_time != INVALID_TIME ? std::to_string(end_time - base).c_str() : "-"),
+        (drop_time != INVALID_TIME ? std::to_string(drop_time - base).c_str() : "-"),
+        (fail_time != INVALID_TIME ? std::to_string(fail_time - base).c_str() : "-"),
+        (join_time != INVALID_TIME ? std::to_string(join_time - base).c_str() : "-"),
+        (dedup_time != INVALID_TIME ? std::to_string(dedup_time - base).c_str() : "-"),
         reason.c_str()
       );
     }
@@ -113,6 +125,7 @@ class Packet: public QueuableEntity, public TimeTrack, public ClonableObject {
     unsigned int resend;
     unsigned int total_resend;
     unsigned int potential_delay;
+  protected:
     PacketStats *stats;
   public:
     static std::ofstream tf;
@@ -123,9 +136,7 @@ class Packet: public QueuableEntity, public TimeTrack, public ClonableObject {
     Packet(Packet *p1, bool count = true):  arrival(p1->arrival), flow_id(p1->flow_id), pkt_id(p1->pkt_id), resend(p1->resend), total_resend(p1->total_resend), potential_delay(p1->potential_delay), stats(p1->stats) {
       if (count) stats->generated_packets++;
     };
-    ~Packet(void) {
-      print();
-    }
+    virtual ~Packet(void) {}
     virtual bool operator<(const QueuableEntity &/*other*/) const {
       return true;
     };
@@ -135,14 +146,21 @@ class Packet: public QueuableEntity, public TimeTrack, public ClonableObject {
     bool isEqual(const Packet *p) {
       return (pkt_id == p->pkt_id) && (flow_id == p->flow_id);
     }
-    void drop(void) {
+    void drop(sim_time time) {
       stats->dropped_packets++;
-
+      setDropTime(time);
+      print();
       delete this;
     }
-    void fail(void) {
+    void fail(sim_time time) {
       stats->failed_packets++;
-
+      setFailTime(time);
+      print();
+      delete this;
+    }
+    void dedup(sim_time time) {
+      setDedupTime(time);
+      print();
       delete this;
     }
     unsigned int getFlowID(void) const {
@@ -180,18 +198,46 @@ class Packet: public QueuableEntity, public TimeTrack, public ClonableObject {
       stats->passed_packets++;
     }
     virtual void print(void) {
+      print("");
+    }
+    virtual void print(std::string extra) {
       if(trace_enabled == false) {
         return;
       }
-      if (arrival_time == 0 && stateful_time == 0 && get_state_time == 0 && exec_start_time == 0 && exec_stop_time == 0 && set_state_time == 0) {
+      if (arrival_time == INVALID_TIME && stateful_time == INVALID_TIME && get_state_time == INVALID_TIME &&
+          queue_time == INVALID_TIME && exec_start_time == INVALID_TIME &&
+          drop_time == INVALID_TIME && fail_time == INVALID_TIME) {
         return;
       }
-      std::string name_subname = (name.empty() ? subname : ((subname.empty() ? name + ".0" : name + " " + subname)));
+      // If either the name or the subname is empty, the other should have a string. No instance info, since no balanced queue.
+      std::string name_subname = (name.empty() ? subname + " " + subname + ".0" : ((subname.empty() ? name + " " + name + ".0" : name + " " + subname)));
       char line[256];
       auto n = snprintf(line, sizeof(line), "## %s %u %u %u ", name_subname.c_str(), flow_id, pkt_id, resend);
-      TimeTrack::to_string(line + n, 256 - n);
+      TimeTrack::to_string(line + n, 256 - n - 40);
+      auto len = strlen(line);
+      if (len > 0 && line[len-1] == '\n') len--;
+      if (verbose_enabled(VerboseModules::trace)) {
+        if (!extra.empty()) {
+          snprintf(line + len, 256 - len, " %p %s\n", (void*)this, extra.c_str());
+        } else {
+          snprintf(line + len, 256 - len, " %p\n", (void*)this);
+        }
+      } else {
+        if (!extra.empty()) {
+          snprintf(line + len, 256 - len, " %s\n", extra.c_str());
+        } else {
+          snprintf(line + len, 256 - len, "\n");
+        }
+      }
       tf.write(line, strlen(line));
     }
     
+    virtual ClonableObject *clone(ObjectCache *c);
+};
+
+class PacketCopy: public Packet {
+  public:
+    PacketCopy(Packet *p) : Packet(p, false) {}
+    virtual ~PacketCopy(void) {}
     virtual ClonableObject *clone(ObjectCache *c);
 };

@@ -160,10 +160,23 @@ void SinkSplitting::_calculate_stats(void) {
 
   std::vector<double> weights(stats->data_points.size(), 0.0);
   double total_weights = 0.0;
+  unsigned int dp;
+  std::vector<unsigned int> per_lvl_in_at;
   for (unsigned int j = 0; j < stats->data_points.size(); j++) {
     for (unsigned int i = 0; i < nbr_of_subsets; i++) {
       stats->counts[j] += stats->rt_per_lvl[stats->data_points[j]][i];
-      weights[j] += stats->rt_per_lvl[stats->data_points[j]][i] / Rprod[i];
+      
+      dp = stats->data_points[j];
+      if (config->splitting_config->autotune_include_data) {
+        // Include autotuning results
+        for (unsigned int k = 0; k < stats->autotune_stats->occs.size(); k++) {
+          per_lvl_in_at = stats->autotune_stats->rt_per_lvl[k][dp];
+          if (per_lvl_in_at.size() != 0) {
+            weights[j] += stats->autotune_stats->rt_per_lvl[k][dp][i] / stats->autotune_stats->mu_itrs[k][i];
+          }
+        } 
+      }
+      weights[j] += stats->rt_per_lvl[dp][i] / Rprod[i];
     }
     total_weights += weights[j];
   }
@@ -326,7 +339,79 @@ void SinkSplitting::write_cdf(std::string cdf_dump_path) {
   cdf_file << "\t\"total_samples\": " << stats->total_samples << "," << std::endl;
   cdf_file << "\t\"samples_in_orig\": " << stats->samples_in_orig << "," << std::endl;
   cdf_file << "\t\"total_events\": " << stats->total_events << "," << std::endl;
-  cdf_file << "\t\"nbr_of_splits\": " << stats->nbr_of_splits << std::endl;
+  cdf_file << "\t\"nbr_of_splits\": " << stats->nbr_of_splits << "," << std::endl;
+  if (stats->autotune_stats) {
+    cdf_file << "\t\"autotune_stats\": {" << std::endl;
+    cdf_file << "\t\t\"mu_itrs\": [";
+    for (unsigned int i = 0; i < stats->autotune_stats->mu_itrs.size(); i++) {
+      cdf_file << "[";
+      for (unsigned int j = 0; j < stats->autotune_stats->mu_itrs[i].size(); j++) {
+        cdf_file << std::fixed << std::setprecision(12) << stats->autotune_stats->mu_itrs[i][j];
+        if (j < stats->autotune_stats->mu_itrs[i].size() - 1) cdf_file << ",";
+      }
+      cdf_file << "]";
+      if (i < stats->autotune_stats->mu_itrs.size() - 1) cdf_file << ",";
+    }
+    cdf_file << "]," << std::endl;
+    cdf_file << "\t\t\"occs\": [";
+    for (unsigned int i = 0; i < stats->autotune_stats->occs.size(); i++) {
+      cdf_file << "[";
+      for (unsigned int j = 0; j < stats->autotune_stats->occs[i].size(); j++) {
+        cdf_file << stats->autotune_stats->occs[i][j];
+        if (j < stats->autotune_stats->occs[i].size() - 1) cdf_file << ",";
+      }
+      cdf_file << "]";
+      if (i < stats->autotune_stats->occs.size() - 1) cdf_file << ",";
+    }
+    cdf_file << "]," << std::endl;
+    cdf_file << "\t\t\"probs\": [";
+    for (unsigned int i = 0; i < stats->autotune_stats->probs.size(); i++) {
+      cdf_file << "[";
+      for (unsigned int j = 0; j < stats->autotune_stats->probs[i].size(); j++) {
+        cdf_file << std::fixed << std::setprecision(12) << stats->autotune_stats->probs[i][j];
+        if (j < stats->autotune_stats->probs[i].size() - 1) cdf_file << ",";
+      }
+      cdf_file << "]";
+      if (i < stats->autotune_stats->probs.size() - 1) cdf_file << ",";
+    }
+    cdf_file << "]," << std::endl;
+    cdf_file << "\t\t\"occs_baseline\": [";
+    for (unsigned int i = 0; i < stats->autotune_stats->occs_baseline.size(); i++) {
+      cdf_file << "[";
+      for (unsigned int j = 0; j < stats->autotune_stats->occs_baseline[i].size(); j++) {
+        cdf_file << std::fixed << std::setprecision(12) << stats->autotune_stats->occs_baseline[i][j];
+        if (j < stats->autotune_stats->occs_baseline[i].size() - 1) cdf_file << ",";
+      }
+      cdf_file << "]";
+      if (i < stats->autotune_stats->occs_baseline.size() - 1) cdf_file << ",";
+    }
+    cdf_file << "]," << std::endl;
+    cdf_file << "\t\t\"probs_baseline\": [";
+    for (unsigned int i = 0; i < stats->autotune_stats->probs_baseline.size(); i++) {
+      cdf_file << "[";
+      for (unsigned int j = 0; j < stats->autotune_stats->probs_baseline[i].size(); j++) {
+        cdf_file << std::fixed << std::setprecision(12) << stats->autotune_stats->probs_baseline[i][j];
+        if (j < stats->autotune_stats->probs_baseline[i].size() - 1) cdf_file << ",";
+      }
+      cdf_file << "]";
+      if (i < stats->autotune_stats->probs_baseline.size() - 1) cdf_file << ",";
+    }
+    cdf_file << "]," << std::endl;
+    cdf_file << "\t\t\"extra\": [";
+    for (unsigned int i = 0; i < stats->autotune_stats->extra.size(); i++) {
+      cdf_file << "[";
+      for (unsigned int j = 0; j < stats->autotune_stats->extra[i].size(); j++) {
+        cdf_file << std::fixed << std::setprecision(12) << stats->autotune_stats->extra[i][j];
+        if (j < stats->autotune_stats->extra[i].size() - 1) cdf_file << ",";
+      }
+      cdf_file << "]";
+      if (i < stats->autotune_stats->extra.size() - 1) cdf_file << ",";
+    }
+    cdf_file << "]" << std::endl;
+    cdf_file << "\t}" << std::endl;
+  } else {
+    cdf_file << "\t\"autotune_stats\": null" << std::endl;
+  }
   cdf_file << "}" << std::endl;
 
   cdf_file.close();
