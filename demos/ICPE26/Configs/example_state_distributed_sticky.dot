@@ -1,0 +1,25 @@
+digraph test {
+  rankdir="LR"
+  ranksep="0.2"
+  fontsize="24"
+  "Ts" [c="{15:0.5,25:0.3,60:0.1,75:0.1}",M="2"];
+  "DecodeTransform" [c="{3:0.2,4:0.6,6:0.1,10:0.1}",M="1"];
+  "ObjectDetect" [c="{6:0.8,9:0.2}",M="2",state_type="distributed",state_set="6",state_get="3",lb_type="sticky"];
+  "TagPosition" [c="{20:0.2,21:0.2,22:0.5,23:0.1}",M="4"];
+  "BodyPose" [c="{9:0.3,10:0.6,12:0.1}",M="2"];
+  "Map" [c="{2:0.2,3:0.6,4:0.2}",M="1"];
+  "CollisionPrediction" [c="{8:0.3,11:0.6,15:0.1}",M="2"];
+  "ATRPathUpdate" [c="{2:0.2,4:0.6,5:0.2}",M="1"];
+  "ATRControl" [c="{2:0.99,3:0.01}",M="1"];
+
+  "Ts" -> "DecodeTransform";
+  "DecodeTransform" -> "ObjectDetect";
+  "DecodeTransform" -> "TagPosition";
+  "ObjectDetect" -> "BodyPose";
+  "BodyPose" -> "Map";
+  "TagPosition" -> "Map";
+  "Map" -> "CollisionPrediction";
+  "ObjectDetect" -> "CollisionPrediction";
+  "CollisionPrediction" -> "ATRPathUpdate";
+  "ATRPathUpdate" -> "ATRControl";
+}
